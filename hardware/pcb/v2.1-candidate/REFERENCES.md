@@ -47,6 +47,9 @@ The earlier registers stay valid for what they cite:
 | S28 | **Adafruit Eagle design files** for #938, `Adafruit 1.3in 128x64 OLED STEMMA QT.sch/.brd`, github.com/adafruit/Adafruit-1.3inch-128x64-Mono-OLED-PCB (CC BY-SA) | schematic nets, board outline, holes, header, panel package | AP2112K-3.3, APX803, BSS138 shifters, 10 k pull-ups, BS1/SA0 straps; PCB 35.56 × 33.02 mm; holes 2.5 mm at 30.48 × 27.94; JP2 8 pins; active 29.4 × 14.7 mm (tDocu) |
 | S32 | **Diodes AP22815/AP22615 DS41022 Rev 7-2** | electrical characteristics | VIN 3.0–5.5 V; OVP rising 5.5/5.7/5.9 V; tOVP 1 µs typ only (IOUT 0.5 A, CL 1 µF); RDS(on) 40/50 mΩ; table at 25 °C |
 | S33 | **Kinetic KTS1681A Rev 04d (Dec 2018)** | electrical characteristics | VIN 2.3–28 V; OVLO 5.68/5.95/6.18 V, adjustable 4–22 V; tOFF_RES 100 ns (single value, "typ"); RON 28/38 mΩ |
+| S34 | **Adafruit product 2011** (Lithium Ion Battery 3.7 V 2000 mAh) | description | "do not have thermistors built-in"; 2-pin JST-PH; PCM cuts at 3.0 V |
+| S35 | **Adafruit `Adafruit-BQ24074-PCB` / `Adafruit_BQ24074.sch`** (root, master, Eagle 9.6.2; read as XML 9 Dec; `REV_B` folder not read) | net list | TS–THERM jumper–R10 10 k–GND; TS on JP3.9; TMR to GND; /CE R8 10 k to GND, on JP3.7; BATT JST 1 GND, 2 VLIPO |
+| S36 | **TI SLUS810N §8.5 Battery-Pack NTC Monitor, §9.3.6** | TS | ITS 72/75/78 µA; VHOT 270/300/330 mV; VCOLD 2000/2100/2200 mV; tDGL 50 ms typ; 10 k to VSS keeps TS valid (monitoring off); nominal 0/50 °C with a 10 k NTC |
 
 ## Not obtained (UNKNOWN)
 

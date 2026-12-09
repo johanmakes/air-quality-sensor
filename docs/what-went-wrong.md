@@ -154,6 +154,10 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Fix:** changed the three labels to "--". Text only; the copper did not change.
 - **Lesson:** use labels that mean the same thing to everyone who reads the board.
 - The charger module doesn't check battery temperature, and its safety timers are off.
+  - **Why (Dec 9):** the charger chip can watch a thermistor, but the module wires that input to a plain 10k resistor, which tells the chip "temperature is always fine". My battery has only two wires and no thermistor, and I won't open it.
+  - **Why a simple fix doesn't work:** with a normal 10k thermistor the chip stops charging somewhere between about 47 and 55 °C, but the battery is only rated for charging up to 45 °C. Doing it in firmware doesn't help either, because the battery still charges from USB when the board is switched off.
+  - **Lesson:** "has a thermistor input" doesn't mean "is protected". Check what it's wired to and whether its limits match the battery's. Details: `hardware/pcb/v2.1-candidate/P6-CHARGE-TEMPERATURE.md`.
+- The boost chip's feedback link runs under the chip between two ground pads, so a solder bridge there is possible. The next board must route it outward (listed in `V2.2-REQUIREMENTS.md`).
 - I removed the board's reverse-battery protection. The battery is keyed and should stay inside the case, but that isn't a protection circuit.
 
 ## Case

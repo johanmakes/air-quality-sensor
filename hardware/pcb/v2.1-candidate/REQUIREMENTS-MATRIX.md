@@ -30,7 +30,7 @@
 | P4a | CAD inspection | No battery connector on the board; J2.1 not connected; pack on the #4755 JST | **Met (CAD)** | Module wiring as in Adafruit's schematic (MFR), not inspected physically |
 | P4b | DS + MFR | Pack on the BQ24074 → pre-charge path exists | **Path defined**; release behaviour UNKNOWN | PCM data |
 | P5 | DS + CALC | F1 covers J2.3 onward; BQ24074 SC before it; PCM before that | **Partly met** | Pulse/temperature derating UNKNOWN; M2 burst 104–114 % of the derated rating; PCM delays UNKNOWN; BQ24074 trip current estimated |
-| P6 | MFR schematic | TS fixed 10 k, no NTC | **NOT MET** | Needs an NTC-equipped pack and a matched TS network: qualified review |
+| P6 | MFR schematic; P6-CHARGE-TEMPERATURE.md | TS fixed 10 k, no NTC; a plain NTC on TS cannot be guaranteed inside 0–45 °C (CALC) | **NOT MET** | Needs an NTC-equipped pack and a matched TS network: qualified review |
 | P7 | CAD checks | DRC 0 (KiCad 7, net-class rules, 0.18 mm fine-pitch area at U4); ERC-lite 0; parts have LCSC numbers | **Partly met** | Real KiCad ERC not run; JLC DFM and preview not run; stock not re-checked; SOT-583 land vs TI drawing (L-2) |
 | P8 | Review | No firmware exists. Hardware protections listed in FAULT-ANALYSIS. | **Met by design intent** | Firmware not written |
 | P9 | DS | D1 present. AHCT125 has no Ioff spec. | **NOT MET / UNKNOWN** | Ioff-rated buffer to be qualified (M-9) |
