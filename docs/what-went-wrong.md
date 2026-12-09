@@ -167,6 +167,13 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **New things to check:** the bank must hold its voltage under load (my calculation shows the 5 V can sag below 4.5 V with a long cable), must not switch off at low current, and the cable needs strain relief.
 - **Lesson:** sometimes the safest design is to use a finished, certified product for the risky part.
 
+### USB power plan, rev 4 (Dec 9)
+- **Problem:** I planned to feed the board through its own USB-C input, but the XIAO's 5V pin is wired straight to its USB-C power line. With a computer plugged into the XIAO, the bank could push current back into the computer.
+- **Why:** I assumed the 5V pin sat behind a diode. The XIAO schematic shows it does not.
+- **Fix (proposal only):** the bank now plugs into the XIAO's own USB-C, and my board takes 5 V from the XIAO's 5V pin through a soft-start switch. I wrote a bank checklist (documented max 5.25 V, overshoot data, current, protections, certification) and limited the capacitance ahead of the switch.
+- **Still open:** nobody publishes a current rating for the XIAO's USB-C connector; the load switch has no current limit, so the fuse choice matters more; the surge diode I picked clamps above what the parts can take, so it is only an energy absorber, not over-voltage protection; and a thin 1 m cable still drops the 5 V below 4.5 V. Dimming the LED in software barely helps (about 0.04 V).
+- **Lesson:** check the module's real schematic before designing around a pin, and don't count a part as "protection" unless its clamp is below what it protects.
+
 ## Case
 
 | Version | Problem | Why | Fix |

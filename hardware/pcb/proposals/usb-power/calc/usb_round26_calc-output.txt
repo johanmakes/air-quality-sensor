@@ -1,0 +1,40 @@
+TPS22918 RON high case now 79 mOhm = DS max at -40..105 C, VIN 5 V (SLVSD76C), replacing 80 ASSUME
+
+== M2 (as rev 3): board 5V loads 305 mA, 3V3 420 mA
+  bank 4.75 low     pin14 704 mA | VBUS 4.69 | board 5V 4.66 V | SGM VIN 4.09
+  bank 4.75 nominal pin14 716 mA | VBUS 4.56 | board 5V 4.52 V | SGM VIN 3.96
+  bank 4.75 high    pin14 743 mA | VBUS 4.32 | board 5V 4.27 V | SGM VIN 3.72
+  bank 5.00 low     pin14 680 mA | VBUS 4.94 | board 5V 4.91 V | SGM VIN 4.34
+  bank 5.00 nominal pin14 691 mA | VBUS 4.82 | board 5V 4.78 V | SGM VIN 4.22
+  bank 5.00 high    pin14 714 mA | VBUS 4.59 | board 5V 4.53 V | SGM VIN 3.99
+
+== M2-cap: SK6812 <= 1/3 (13 mA, ASSUME fw): board 5V loads 281 mA, 3V3 420 mA
+  bank 4.75 low     pin14 679 mA | VBUS 4.69 | board 5V 4.66 V | SGM VIN 4.09
+  bank 4.75 nominal pin14 692 mA | VBUS 4.57 | board 5V 4.53 V | SGM VIN 3.97
+  bank 4.75 high    pin14 717 mA | VBUS 4.34 | board 5V 4.28 V | SGM VIN 3.74
+  bank 5.00 low     pin14 656 mA | VBUS 4.95 | board 5V 4.91 V | SGM VIN 4.35
+  bank 5.00 nominal pin14 667 mA | VBUS 4.83 | board 5V 4.79 V | SGM VIN 4.23
+  bank 5.00 high    pin14 688 mA | VBUS 4.60 | board 5V 4.55 V | SGM VIN 4.00
+
+== M2-cap + buzzer never with LED/TX (ASSUME fw): board 5V loads 251 mA, 3V3 420 mA
+  bank 4.75 low     pin14 649 mA | VBUS 4.70 | board 5V 4.67 V | SGM VIN 4.10
+  bank 4.75 nominal pin14 661 mA | VBUS 4.58 | board 5V 4.54 V | SGM VIN 3.98
+  bank 4.75 high    pin14 685 mA | VBUS 4.36 | board 5V 4.31 V | SGM VIN 3.76
+  bank 5.00 low     pin14 626 mA | VBUS 4.95 | board 5V 4.92 V | SGM VIN 4.35
+  bank 5.00 nominal pin14 636 mA | VBUS 4.84 | board 5V 4.80 V | SGM VIN 4.24
+  bank 5.00 high    pin14 656 mA | VBUS 4.62 | board 5V 4.58 V | SGM VIN 4.02
+
+Inrush behind TPS22918 (DS: tR 2540 us typ at VIN 5 V, CT 1000 pF; SR = 0.55*CT + 30 us/V)
+  CT 1000 pF: tR 2.90 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 47 uF -> C*dV/dt 81 mA
+  CT 1000 pF: tR 2.90 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 100 uF -> C*dV/dt 172 mA
+  CT 1000 pF: tR 2.90 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 200 uF -> C*dV/dt 345 mA
+  CT 2200 pF: tR 6.20 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 47 uF -> C*dV/dt 38 mA
+  CT 2200 pF: tR 6.20 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 100 uF -> C*dV/dt 81 mA
+  CT 2200 pF: tR 6.20 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 200 uF -> C*dV/dt 161 mA
+  CT 4700 pF: tR 13.07 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 47 uF -> C*dV/dt 18 mA
+  CT 4700 pF: tR 13.07 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 100 uF -> C*dV/dt 38 mA
+  CT 4700 pF: tR 13.07 ms (CALC from SR formula; DS table gives only 1000 pF) | CL 200 uF -> C*dV/dt 76 mA
+TPS22918 at 305 mA, RON 79 mOhm: 7.3 mW -> dT 1.3 C (RthJA 183.2 C/W DS, DBV, JEDEC board not ours)
+TPS22918 at 281 mA, RON 79 mOhm: 6.2 mW -> dT 1.1 C (RthJA 183.2 C/W DS, DBV, JEDEC board not ours)
+TPS22918 at 500 mA, RON 79 mOhm: 19.8 mW -> dT 3.6 C (RthJA 183.2 C/W DS, DBV, JEDEC board not ours)
+Fault: TPS22918 has NO current limit / thermal shutdown in SLVSD76C; IMAX 2 A (70 C), IPLS 2.5 A (<300 us, 2 %). A downstream short is limited only by the bank OCP and the fuse: X11.
