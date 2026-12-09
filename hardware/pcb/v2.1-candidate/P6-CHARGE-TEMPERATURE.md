@@ -100,7 +100,7 @@ Plain 10 kΩ NTC on TS (no network), trip temperatures from the DS MIN/TYP/MAX:
 
 ## 7. Decision (9 Dec): option (a) taken
 
-P6 is recorded as mandatory v2.2 requirement **V22-4**: hardware, firmware-independent charge-temperature protection that defaults to charge-OFF when the temperature is invalid or outside 0–45 °C. P6 stays **NOT MET**. No v2.2 CAD is started. **The fixed 10 kΩ on TS is not safe and not protective; it disables temperature monitoring.**
+P6 is recorded as mandatory v2.2 requirement **V22-4**: hardware, firmware-independent charge-temperature protection that defaults to charge-OFF when the temperature is invalid or outside 0–45 °C. P6 stays **NOT MET**. No v2.2 CAD is started. With the fixed 10 kΩ on TS, **temperature monitoring is disabled; charging-temperature protection is not provided.**
 
 ### Options as offered before the decision
 
