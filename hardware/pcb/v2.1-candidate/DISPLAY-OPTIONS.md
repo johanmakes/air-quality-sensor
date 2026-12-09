@@ -1,4 +1,4 @@
-# Display options: smaller OLED modules (round 9)
+# Display options: smaller OLED modules
 
 **ENGINEERING CANDIDATE — NOT APPROVED FOR MANUFACTURING OR POWER-UP**
 
