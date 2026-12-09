@@ -29,3 +29,5 @@ This is the reworked power section of the carrier board. Nothing has been built,
 | `UPDATED-BOM.csv`, `schematic-v2.1-candidate.pdf`, `renders/`, `source/`, `calc/`, `checks/` | Design files |
 
 No Gerbers or assembly files exist for v2.1, on purpose.
+
+- `PATH-RESISTANCE.md`: battery-to-boost path resistance by element; low-battery thresholds (load management only).

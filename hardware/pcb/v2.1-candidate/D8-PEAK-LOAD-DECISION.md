@@ -91,6 +91,12 @@ Source: DS SLVSGI6D rev D.
 3. Never overlap Wi-Fi TX with the PMS fan start, or the buzzer with LED white.
 4. Start the PMS at least 2 s after boot, with Wi-Fi idle.
 
+**Round 7 refinement (9 Dec; see `PATH-RESISTANCE.md`).** R_path is now 235 / 296 / 531 mΩ (low / nominal / high, mostly ASSUME). The 237 mΩ used above is near the low bound.
+- The 3.2 V BAT-node rule holds only if VBAT_ADC is sampled **during** a peak. It needs ≥ 2.62 V for M2 and ≥ 3.08 V for M2b, including the assumed ADC error.
+- If VBAT_ADC is sampled at light load, gate peak events at **≥ 3.6 V**. This covers M2 even at the high R_path.
+- Thresholds of 3.4 or 3.5 V do not cover M2 at the high R_path.
+- M2b stays forbidden.
+
 ## 6. What this does not fix
 
 - P1b (FB-open over-voltage).

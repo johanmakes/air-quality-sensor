@@ -100,7 +100,7 @@ def xiao_in(i3a, v5, eta, vf_d1, vf_x):
 ixt, _ = xiao_in(I3_TYP, VO_MIN, 0.88, 0.30, 0.60)
 ixp, _ = xiao_in(I3_PK, VO_MIN, 0.85, 0.45, 0.60)
 # M2b: OLED all pixels on. Waveshare 2.42in SSD1309 module wiki: ~196 mA full-on at 3.3 V (MFR, read by
-# MFR). Our generic module is unidentified: ASSUME similar until documented/measured.
+# the review-loop thread). Our generic module is unidentified: ASSUME similar until documented/measured.
 I3_PK_OLED = I3_PK - 0.060 + 0.196
 ixpo, _ = xiao_in(I3_PK_OLED, VO_MIN, 0.85, 0.45, 0.60)
 MODES = {
@@ -233,6 +233,109 @@ print(f"F1 dissipation M1: {i_m1**2*R_F1*1000:.0f} mW (cold R, CALC)")
 print("F1 opening on a short: DS 400 % (8 A) <= 30 ms; BQ24074 battery-path short protection acts first"
       " (DS VO(SC2)/ISC with 250 us deglitch; trip current 2-6 A estimated, CALC) - coordination NOT proven")
 print("F1 does NOT protect: pack -> #4755 wiring and BQ24074 (outside board; PCM is the only protection there).")
+
+# ---------------------------------------------------------------------------
+h("5a. ROUND 7: BATTERY-TO-U4 PATH RESISTANCE, ELEMENT BY ELEMENT (cell terminal -> U4 VIN, plus GND return)")
+print("'Cell voltage' below = loaded cell terminal voltage INSIDE the pack PCM. The cell's own internal")
+print("resistance is NOT in R_path (it is already in the cell voltage). BAT node = U4 VIN = what VBAT_ADC sees.")
+# (element, low, nominal, high [ohm], label, source / condition)
+PATH = [
+    ("Pack PCM FETs (2 x N-FET, + leads)", 0.040, 0.060, 0.100, "ASSUME",
+     "#2011 PCM part/RDS(on) not published: UNKNOWN; 8205-class dual FET assumed"),
+    ("#4755 BATT JST-PH (+ and - contacts)", 0.010, 0.020, 0.040, "ASSUME",
+     "JST PH contact resistance not read for this report"),
+    ("BQ24074 BAT->OUT FET", 0.050, 0.050, 0.100, "DS/CALC",
+     "SLUS810K VDO(BAT-OUT) 50 typ / 100 max mV at IOUT 1 A, VIN 0 V, VBAT > 3 V, TJ 0-125 C -> /1 A;"
+     " no MIN; below VBAT 3 V UNKNOWN"),
+    ("#4755 board copper OUT + GND", 0.005, 0.010, 0.020, "ASSUME", "Adafruit layout not measured"),
+    ("Wires #4755 -> J2 (OUT + GND)", 0.017, 0.017, 0.040, "CALC/ASSUME",
+     "24 AWG 84.2 mOhm/m x 2 x 10 cm (lengths ASSUME); high = 26 AWG 2 x 15 cm"),
+    ("J2 header contacts (OUT + GND)", 0.010, 0.020, 0.040, "ASSUME", "2.54 mm header/socket, not read"),
+    ("PCB copper CHG_OUT+CHG_F+BAT (J2.3->F1->J3->U4)", 0.031, 0.031, 0.040, "CAD/CALC",
+     "shortest routed path: CHG_OUT 4.2 + CHG_F 9.7 + BAT J3.2->U4 VIN 16.5 + via 0.7 mOhm,"
+     " 1 oz, 25 C; high = +30 % (hot copper, plating tolerance) ASSUME"),
+    ("J3 header contacts (to switch and back)", 0.010, 0.020, 0.040, "ASSUME", "2 contacts, not read"),
+    ("Switch wires (2 x 5 cm)", 0.008, 0.008, 0.015, "CALC/ASSUME", "24 AWG, lengths ASSUME"),
+    ("NKK CWT12AAS1 contacts", 0.005, 0.010, 0.020, "MFR", "Series CW sheet: 20 mOhm max (initial/after-life not stated)"),
+    ("F1 Littelfuse 0251002", 0.047, 0.047, 0.071, "DS/ASSUME",
+     "47.3 mOhm cold (DS); hot resistance not in DS -> +50 % ASSUME"),
+    ("GND return: board plane + via + #4755 GND", 0.002, 0.003, 0.005, "ASSUME", "plane not extracted"),
+]
+RP = [sum(p[k] for p in PATH) for k in (1, 2, 3)]
+print(f"  {'element':48s} {'low':>6s} {'nom':>6s} {'high':>6s}  label        source / condition")
+for e, lo, no, hi, lab, src in PATH:
+    print(f"  {e:48s} {lo*1e3:6.0f} {no*1e3:6.0f} {hi*1e3:6.0f}  {lab:12s} {src}")
+print(f"  {'TOTAL R_path (mOhm)':48s} {RP[0]*1e3:6.0f} {RP[1]*1e3:6.0f} {RP[2]*1e3:6.0f}")
+print("  => The 237 mOhm used in sections 3/3b/5 is close to the LOW bound, not a conservative value.")
+print("     DS-backed share of the high bound: BQ FET 100 + F1 47 (cold) = 147 mOhm; the rest is CALC/ASSUME.")
+
+h("5b. ROUND 7: U4 VIN (BAT node) vs CELL, per mode and per R_path bound (eta 0.85 ASSUME, VOUT 5.07 V)")
+for name, load in (("M1", MODES["M1 all on, continuous"]), ("M2", M2), ("M2b", M2B)):
+    for vc in (3.0, 3.3, 3.5, 3.7, 4.2):
+        row = []
+        for r in RP:
+            i = _ibat(VO_MAX * load / 0.85, vc, r)
+            if i != i:
+                row.append("   collapse (no solution)       ")
+                continue
+            vb = vc - i * r
+            c = _cap(vb, 0.85)
+            row.append(f"Ib {i:.2f} A BAT {vb:.2f} V m {(c/load-1)*100:+4.0f} %")
+        print(f"  {name:3s} cell {vc:.1f} V | " + " | ".join(row))
+print("  collapse = no steady solution: Vcell^2/(4 R_path) < input power, the path cannot deliver the load; 5V falls.")
+print("  columns: R_path low / nominal / high. m = U4 capability margin (ILIM 1.55 A DS at 3.6 V only, ASSUME")
+print("  the same below 3.6 V: UNPROVEN). Negative m = 5V sags (brown-out), not an over-voltage.")
+
+
+def vb_min(load, eta=0.85):
+    lo, hi = 2.0, 4.5
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if _cap(mid, eta) >= load:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def cell_for_vb(vb, load, r, eta=0.85):
+    i = VO_MAX * load / (eta * vb)
+    return vb + i * r, i
+
+
+print("  Minimum BAT node for zero margin (does NOT depend on R_path; set by U4 + eta + ILIM assumption):")
+for name, load in (("M2", M2), ("M2b", M2B)):
+    v = vb_min(load)
+    cells = []
+    for r in RP:
+        c, i = cell_for_vb(v, load, r)
+        cells.append(f"{c:.2f} V")
+    print(f"    {name:3s}: BAT node >= {v:.2f} V; equivalent cell = {' / '.join(cells)} (R low/nom/high);"
+          f" I_in at that point {VO_MAX*load/(0.85*v):.2f} A")
+
+h("5c. ROUND 7: FIRMWARE LOW-BATTERY THRESHOLDS - LOAD MANAGEMENT ONLY, NOT PROTECTION")
+print("VBAT_ADC (R1/R2 100 k 1 %) measures the BAT node, i.e. AFTER the path drop. ADC accuracy UNKNOWN for")
+print("this XIAO; ASSUME +/-50 mV after calibration plus 2 % divider ratio error worst case.")
+ERR = lambda v: 0.05 + 0.02 * v
+for name, load in (("M2", M2), ("M2b", M2B)):
+    v = vb_min(load)
+    print(f"  {name}: to keep margin >= 0 when the reading is taken DURING the peak: threshold >= {v + ERR(v):.2f} V"
+          f" (BAT node {v:.2f} V + error {ERR(v)*1e3:.0f} mV)")
+    for r in RP:
+        c, i = cell_for_vb(v, load, r)
+        print(f"     reading at light load (~cell): threshold >= {c + ERR(c):.2f} V for R_path {r*1e3:.0f} mOhm")
+print("  Candidate thresholds 3.4 V / 3.5 V (light-load reading) evaluated:")
+for thr in (3.4, 3.5):
+    for name, load in (("M2", M2), ("M2b", M2B)):
+        v = vb_min(load)
+        ok = []
+        for r in RP:
+            c, _ = cell_for_vb(v, load, r)
+            ok.append("covers" if thr - ERR(thr) >= c else "does NOT cover")
+        print(f"    {thr:.1f} V vs {name}: R low {ok[0]}, nom {ok[1]}, high {ok[2]}")
+print("  These thresholds only reduce the chance of a 5V sag under the assumed load set. They do not limit")
+print("  current, do not act if firmware hangs, and are not hardware protection. The PCM remains the only")
+print("  over-discharge protection; the BQ24074 and F1 are the only over-current elements (F1 NOT COORDINATED).")
 
 # ---------------------------------------------------------------------------
 h("6. WHY B2 (LP38692MP-5.0 after a 5.135-5.42 V boost) WAS DROPPED")

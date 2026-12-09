@@ -112,6 +112,12 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Fix:** recalculated. The headroom at a low battery fell from +20 % to +3 %. With the screen fully lit, the boost can't keep up below about 3.4 V on the battery, so the 5 V rail would sag.
 - **Lesson:** use the voltage at the chip's own pin, under load. The next version has to cut the peak load or the path resistance, or use a stronger boost.
 
+### My guess for the battery wiring resistance was too optimistic
+- **Problem:** I used 0.237 Ω for everything between the battery cell and the boost chip. When I listed every part of that path (battery protection switches, connectors, wires, the charger chip's battery switch, the fuse, the power switch and the board copper), the total came out at 0.235 Ω at best, about 0.30 Ω typical and 0.53 Ω worst case.
+- **Why:** Most of the original number was a guess, and I had not counted every connector contact or the ground return. The charger chip's datasheet allows up to 100 mV drop at 1 A in its battery switch (0.1 Ω), which is twice what I guessed.
+- **Fix:** No board change. A new page (`PATH-RESISTANCE.md`) lists each part with its source. With the worst-case wiring, the firmware has to stop the big current bursts (Wi-Fi, buzzer, LED, fan start) once the battery reads below about 3.6 V at light load, not 3.4 V. The screen must never be fully lit.
+- **Lesson:** Add up a power path part by part, ground return included, and treat any piece without a datasheet number as an unknown range, not one number.
+
 ### The schematic notes still described the old board
 - **Problem:** after the power changes, the schematic's text notes still said "leave the charger's battery socket empty". That is the opposite of the new design.
 - **Fix:** regenerated the notes and title block for v2.1.

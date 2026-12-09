@@ -21,8 +21,9 @@ I don't have a teacher or engineer available to review this design. That does no
 | M-11 | Real KiCad ERC (KiCad 8/9) | ERC-lite is a subset | Open the project in KiCad 8 or 9 and run ERC |
 | M-12 | JLC DFM check and assembly preview (U4 pin 1, LED1 mark, rotations) | Assembly errors | Upload to JLC **for preview only**; do not order |
 | M-13 | LCSC stock for U4, L1, LED1 | Availability | Re-check at order time |
-| M-14 | BQ24074 BAT-FET resistance; #4755 OUT capacitance | Path resistance and start-up | BQ24074 DS; Adafruit schematic |
+| M-14 | BQ24074 BAT-FET resistance; #4755 OUT capacitance | Path resistance and start-up | **BAT-FET partly closed (9 Dec):** SLUS810K VDO(BAT-OUT) 50 typ / 100 max mV at 1 A, VBAT > 3 V, TJ 0–125 °C, giving 50 / 100 mΩ (CALC). There is no MIN, and below VBAT 3 V it is UNKNOWN. #4755 OUT capacitance is still open (Adafruit schematic). |
 | M-15 | MiCS5524 breakout supply limit | P1b list incomplete | Adafruit schematic |
+| M-16 | Path-resistance elements still ASSUME: pack PCM FETs and leads, JST-PH contacts, J2/J3 header contacts, wire gauges and lengths, F1 hot resistance, GND return | R_path spans 235–531 mΩ, and the M2/M2b margins and the low-battery thresholds depend on it (`PATH-RESISTANCE.md`) | Identify the PCM FET and the connector series (read their DS); fix the wire gauge and length in the build drawing; read the Littelfuse temperature/resistance data |
 
 ## B. Physical validation that a design like this needs
 

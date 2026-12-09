@@ -37,6 +37,8 @@ The earlier registers stay valid for what they cite:
 | S18 | **PUI Audio AI-1223-TWT-5V-2-R product page** (puiaudio.com; the PDF was blocked, 403) | specs table | ≤ 30 mA at 5 V |
 | S19 | **Samsung CL21A106KAYNNNE / CL31A226KAHNNNE** (LCSC C15850 / C12891) | catalogue | 10 µF 0805 25 V X5R / 22 µF 1206 25 V X5R. DC-bias curves **not read** (ASSUME derating) |
 | S20 | **Bosch BME680 datasheet BST-BME680-DS001** | electrical | Heater current |
+| S21 | **TI BQ24072/3/4/5/9, SLUS810K (Mar 2015)**, read from a public mirror of rev K (current TI rev N not re-read) | Electrical characteristics, power path | VDO(BAT-OUT) 50 typ / 100 max mV at IOUT 1 A, VIN 0 V, VBAT > 3 V, TJ 0–125 °C; no MIN |
+| S22 | **NKK "Series CW Miniature Power Rockers"** (Farnell datasheet 1784498) | general specifications | Contact resistance 20 mΩ max (initial/after life not stated); 4 A @ 30 V DC resistive |
 
 ## Not obtained (UNKNOWN)
 

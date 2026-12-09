@@ -136,6 +136,75 @@ F1 opening on a short: DS 400 % (8 A) <= 30 ms; BQ24074 battery-path short prote
 F1 does NOT protect: pack -> #4755 wiring and BQ24074 (outside board; PCM is the only protection there).
 
 ==============================================================================
+5a. ROUND 7: BATTERY-TO-U4 PATH RESISTANCE, ELEMENT BY ELEMENT (cell terminal -> U4 VIN, plus GND return)
+==============================================================================
+'Cell voltage' below = loaded cell terminal voltage INSIDE the pack PCM. The cell's own internal
+resistance is NOT in R_path (it is already in the cell voltage). BAT node = U4 VIN = what VBAT_ADC sees.
+  element                                             low    nom   high  label        source / condition
+  Pack PCM FETs (2 x N-FET, + leads)                   40     60    100  ASSUME       #2011 PCM part/RDS(on) not published: UNKNOWN; 8205-class dual FET assumed
+  #4755 BATT JST-PH (+ and - contacts)                 10     20     40  ASSUME       JST PH contact resistance not read for this report
+  BQ24074 BAT->OUT FET                                 50     50    100  DS/CALC      SLUS810K VDO(BAT-OUT) 50 typ / 100 max mV at IOUT 1 A, VIN 0 V, VBAT > 3 V, TJ 0-125 C -> /1 A; no MIN; below VBAT 3 V UNKNOWN
+  #4755 board copper OUT + GND                          5     10     20  ASSUME       Adafruit layout not measured
+  Wires #4755 -> J2 (OUT + GND)                        17     17     40  CALC/ASSUME  24 AWG 84.2 mOhm/m x 2 x 10 cm (lengths ASSUME); high = 26 AWG 2 x 15 cm
+  J2 header contacts (OUT + GND)                       10     20     40  ASSUME       2.54 mm header/socket, not read
+  PCB copper CHG_OUT+CHG_F+BAT (J2.3->F1->J3->U4)      31     31     40  CAD/CALC     shortest routed path: CHG_OUT 4.2 + CHG_F 9.7 + BAT J3.2->U4 VIN 16.5 + via 0.7 mOhm, 1 oz, 25 C; high = +30 % (hot copper, plating tolerance) ASSUME
+  J3 header contacts (to switch and back)              10     20     40  ASSUME       2 contacts, not read
+  Switch wires (2 x 5 cm)                               8      8     15  CALC/ASSUME  24 AWG, lengths ASSUME
+  NKK CWT12AAS1 contacts                                5     10     20  MFR          Series CW sheet: 20 mOhm max (initial/after-life not stated)
+  F1 Littelfuse 0251002                                47     47     71  DS/ASSUME    47.3 mOhm cold (DS); hot resistance not in DS -> +50 % ASSUME
+  GND return: board plane + via + #4755 GND             2      3      5  ASSUME       plane not extracted
+  TOTAL R_path (mOhm)                                 235    296    531
+  => The 237 mOhm used in sections 3/3b/5 is close to the LOW bound, not a conservative value.
+     DS-backed share of the high bound: BQ FET 100 + F1 47 (cold) = 147 mOhm; the rest is CALC/ASSUME.
+
+==============================================================================
+5b. ROUND 7: U4 VIN (BAT node) vs CELL, per mode and per R_path bound (eta 0.85 ASSUME, VOUT 5.07 V)
+==============================================================================
+  M1  cell 3.0 V | Ib 0.55 A BAT 2.87 V m +223 % | Ib 0.56 A BAT 2.84 V m +219 % | Ib 0.59 A BAT 2.69 V m +202 %
+  M1  cell 3.3 V | Ib 0.49 A BAT 3.18 V m +258 % | Ib 0.50 A BAT 3.15 V m +255 % | Ib 0.52 A BAT 3.02 V m +240 %
+  M1  cell 3.5 V | Ib 0.46 A BAT 3.39 V m +281 % | Ib 0.47 A BAT 3.36 V m +278 % | Ib 0.49 A BAT 3.24 V m +265 %
+  M1  cell 3.7 V | Ib 0.44 A BAT 3.60 V m +303 % | Ib 0.44 A BAT 3.57 V m +300 % | Ib 0.46 A BAT 3.46 V m +288 %
+  M1  cell 4.2 V | Ib 0.38 A BAT 4.11 V m +354 % | Ib 0.39 A BAT 4.09 V m +352 % | Ib 0.39 A BAT 3.99 V m +343 %
+  M2  cell 3.0 V | Ib 1.71 A BAT 2.60 V m   +3 % | Ib 1.80 A BAT 2.47 V m   -2 % |    collapse (no solution)       
+  M2  cell 3.3 V | Ib 1.51 A BAT 2.95 V m  +17 % | Ib 1.57 A BAT 2.84 V m  +13 % | Ib 1.97 A BAT 2.25 V m  -11 %
+  M2  cell 3.5 V | Ib 1.40 A BAT 3.17 V m  +26 % | Ib 1.45 A BAT 3.07 V m  +22 % | Ib 1.72 A BAT 2.59 V m   +3 %
+  M2  cell 3.7 V | Ib 1.31 A BAT 3.39 V m  +35 % | Ib 1.35 A BAT 3.30 V m  +31 % | Ib 1.54 A BAT 2.88 V m  +15 %
+  M2  cell 4.2 V | Ib 1.13 A BAT 3.93 V m  +55 % | Ib 1.15 A BAT 3.86 V m  +52 % | Ib 1.26 A BAT 3.53 V m  +40 %
+  M2b cell 3.0 V | Ib 2.10 A BAT 2.51 V m  -16 % | Ib 2.25 A BAT 2.33 V m  -22 % |    collapse (no solution)       
+  M2b cell 3.3 V | Ib 1.83 A BAT 2.87 V m   -3 % | Ib 1.93 A BAT 2.73 V m   -8 % |    collapse (no solution)       
+  M2b cell 3.5 V | Ib 1.69 A BAT 3.10 V m   +5 % | Ib 1.77 A BAT 2.98 V m   +0 % | Ib 2.32 A BAT 2.27 V m  -24 %
+  M2b cell 3.7 V | Ib 1.58 A BAT 3.33 V m  +12 % | Ib 1.63 A BAT 3.22 V m   +8 % | Ib 1.99 A BAT 2.64 V m  -11 %
+  M2b cell 4.2 V | Ib 1.35 A BAT 3.88 V m  +29 % | Ib 1.39 A BAT 3.79 V m  +27 % | Ib 1.56 A BAT 3.37 V m  +13 %
+  collapse = no steady solution: Vcell^2/(4 R_path) < input power, the path cannot deliver the load; 5V falls.
+  columns: R_path low / nominal / high. m = U4 capability margin (ILIM 1.55 A DS at 3.6 V only, ASSUME
+  the same below 3.6 V: UNPROVEN). Negative m = 5V sags (brown-out), not an over-voltage.
+  Minimum BAT node for zero margin (does NOT depend on R_path; set by U4 + eta + ILIM assumption):
+    M2 : BAT node >= 2.52 V; equivalent cell = 2.93 V / 3.04 V / 3.45 V (R low/nom/high); I_in at that point 1.77 A
+    M2b: BAT node >= 2.97 V; equivalent cell = 3.38 V / 3.49 V / 3.91 V (R low/nom/high); I_in at that point 1.77 A
+
+==============================================================================
+5c. ROUND 7: FIRMWARE LOW-BATTERY THRESHOLDS - LOAD MANAGEMENT ONLY, NOT PROTECTION
+==============================================================================
+VBAT_ADC (R1/R2 100 k 1 %) measures the BAT node, i.e. AFTER the path drop. ADC accuracy UNKNOWN for
+this XIAO; ASSUME +/-50 mV after calibration plus 2 % divider ratio error worst case.
+  M2: to keep margin >= 0 when the reading is taken DURING the peak: threshold >= 2.62 V (BAT node 2.52 V + error 100 mV)
+     reading at light load (~cell): threshold >= 3.04 V for R_path 235 mOhm
+     reading at light load (~cell): threshold >= 3.15 V for R_path 296 mOhm
+     reading at light load (~cell): threshold >= 3.57 V for R_path 531 mOhm
+  M2b: to keep margin >= 0 when the reading is taken DURING the peak: threshold >= 3.08 V (BAT node 2.97 V + error 109 mV)
+     reading at light load (~cell): threshold >= 3.50 V for R_path 235 mOhm
+     reading at light load (~cell): threshold >= 3.61 V for R_path 296 mOhm
+     reading at light load (~cell): threshold >= 4.04 V for R_path 531 mOhm
+  Candidate thresholds 3.4 V / 3.5 V (light-load reading) evaluated:
+    3.4 V vs M2: R low covers, nom covers, high does NOT cover
+    3.4 V vs M2b: R low does NOT cover, nom does NOT cover, high does NOT cover
+    3.5 V vs M2: R low covers, nom covers, high does NOT cover
+    3.5 V vs M2b: R low does NOT cover, nom does NOT cover, high does NOT cover
+  These thresholds only reduce the chance of a 5V sag under the assumed load set. They do not limit
+  current, do not act if firmware hangs, and are not hardware protection. The PCM remains the only
+  over-discharge protection; the BQ24074 and F1 are the only over-current elements (F1 NOT COORDINATED).
+
+==============================================================================
 6. WHY B2 (LP38692MP-5.0 after a 5.135-5.42 V boost) WAS DROPPED
 ==============================================================================
   250 mA: dropout linear 0.217 V, 0.8 ohm model 0.200 V, 1 ohm model 0.250 V -> 5V min 4.92 / 4.93 / 4.88 V
