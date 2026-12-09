@@ -69,7 +69,7 @@ Details: [docs/hardware.md](docs/hardware.md) · [docs/case.md](docs/case.md) ·
 
 ## PCB status
 
-The newest design is the **v2.1 engineering candidate** ([hardware/pcb/v2.1-candidate](hardware/pcb/v2.1-candidate/README.md)): a fixed 5 V boost chip, and the battery moved onto the charger module. It is not approved, and its open problems are listed there. The last complete board package is **v1.4**. On paper: DRC has 0 errors, the schematic matches the PCB, the Gerbers match the board, and the 5 V rail calculates to 4.72-4.98 V.
+The newest design is the **v2.1 engineering candidate** ([hardware/pcb/v2.1-candidate](hardware/pcb/v2.1-candidate/README.md)): a fixed 5 V boost chip, and the battery moved onto the charger module. It is not approved and must not be built or powered. The current status and the must-fix list for the next board (v2.2) are in [AQS-STATUS-AND-REQUIREMENTS.md](hardware/pcb/v2.1-candidate/AQS-STATUS-AND-REQUIREMENTS.md). The last complete board package is **v1.4**. On paper: DRC has 0 errors, the schematic matches the PCB, the Gerbers match the board, and the 5 V rail calculates to 4.72-4.98 V.
 
 **Engineering hold (Dec 9, 2026).** A design review found three things to fix before ordering:
 
@@ -122,6 +122,7 @@ images/                    pictures used in this README
 - [x] 3D-printed case design (v1 → v3.3)
 - [x] Rework the power section (v2.1 candidate)
 - [ ] Close the v2.1 open items (over-voltage single fault, screen current, charge temperature)
+- [ ] Design v2.2 to meet the four must-fix requirements
 - [ ] Update the case for the Adafruit #4755 charger
 - [ ] Professional review, then order PCBs
 - [ ] Firmware: sensor readings, screen, alarm, mold-risk estimate, login QR + setup page

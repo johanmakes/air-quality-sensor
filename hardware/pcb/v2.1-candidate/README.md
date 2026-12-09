@@ -35,6 +35,7 @@ No Gerbers or assembly files exist for v2.1, on purpose.
 | `proposals/PROPOSAL-OLED-938-J9-CASE.md` + cut-out drawing | Change set for the Adafruit #938 screen (J9 wiring, budget, case window). J9 silk/notes and case v3.3 applied |
 | `M20-R2-OPEN-ANALYSIS.md` | Battery-sense R2-open analysis: range check catches opens; drift is the residual |
 | `P1B-OV-OPTIONS.md` | Single-fault over-voltage options on 5V compared (analysis only; requirement P1b still NOT MET; now a mandatory v2.2 requirement) |
+| **`AQS-STATUS-AND-REQUIREMENTS.md`** | **Start here:** where the board stands, the must-fix list for the next board, and what is still unknown |
 | `P6-CHARGE-TEMPERATURE.md` | Why the charger does not stop charging when the battery is too hot or cold, and the options to fix it on the next board |
 | `V2.2-REQUIREMENTS.md` | Must-fix items for the next board revision |
 | `P1B-TPS610333-FB-OVP.md` | What the boost chip's datasheet does and does not say about a broken FB connection and over-voltage timing; credible faults; open questions for TI |
