@@ -147,6 +147,32 @@ print("  Result: M2 has +3 % at a 3.0 V cell; M2b (OLED full-on) has NEGATIVE ma
 print("  Firmware low-battery cut-off from VBAT_ADC (which measures the BAT node) keeps the device inside the")
 print("  analysed range but is an operating limit, not protection.")
 
+h("3b. CURRENT BREAKDOWN PER MODE (U4 VIN = BAT node) - equations shown")
+print("Equations (boost in CCM, losses lumped into eta):")
+print("  I_in = I_L,avg = VOUT * IOUT / (eta * VIN)          (input = battery current through F1)")
+print("  BAT node: VIN = Vcell - I_in * R_path  (solved together; R_path 0.237 ohm, mostly ASSUME)")
+print("  D = 1 - VIN * eta / VOUT;  dI_L = VIN * D / (L * fSW)")
+print("  I_L,valley = I_L,avg - dI_L/2;  I_L,peak = I_L,avg + dI_L/2")
+print("  U4 limits when I_L,valley reaches ILIM_valley (DS 1.55/1.85/2.25 A, only at VIN 3.6 V)")
+print("  VOUT 5.07 V (DS max, worst for current), eta 0.85 (ASSUME), L 0.8-1.2 uH, fSW 2.0-2.8 MHz (DS at 3.6 V)")
+for name, load in (("M1", MODES["M1 all on, continuous"]), ("M2", M2), ("M2b", M2B)):
+    for vc in (3.0, 3.3, 3.7, 4.2):
+        eta = 0.85
+        i = _ibat(VO_MAX * load / eta, vc, _R)
+        vb = vc - i * _R
+        d = 1 - vb * eta / VO_MAX
+        dis = [vb * d / (L * f) for L in L_RANGE for f in FSW]
+        vmin, vmax = i - max(dis) / 2, i - min(dis) / 2
+        pmin, pmax = i + min(dis) / 2, i + max(dis) / 2
+        flag = ("  valley > 1.55 A: U4 in current limit -> 5V sags" if vmin > ILIM_V[0] else
+                "  valley may reach 1.55 A: U4 may limit" if vmax > ILIM_V[0] else "")
+        print(f"  {name:3s} cell {vc:.1f} V: IOUT {load:.3f} A | BAT node {vb:.2f} V | I_in(avg) {i:.2f} A |"
+              f" valley {vmin:.2f}-{vmax:.2f} A | peak {pmin:.2f}-{pmax:.2f} A{flag}")
+print("  Negative valley values (M1) mean the inductor current reverses each cycle: normal in forced PWM.")
+print("  If U4 reaches its limit, the real I_in is set by the limit, not by the load; 5V then falls.")
+print("  ILIM below VIN 3.6 V is NOT specified (no ILIM-vs-VIN plot in DS 7.6): limiting of battery")
+print("  current by U4 at low battery is UNPROVEN, not a hardware cap.")
+
 # ---------------------------------------------------------------------------
 h("4. FAULT: FB-to-VIN connection opens (single fault, P1)")
 print("DS: TPS610333 FB must be tied to VIN. Behaviour with FB open: UNKNOWN (no internal pull documented).")

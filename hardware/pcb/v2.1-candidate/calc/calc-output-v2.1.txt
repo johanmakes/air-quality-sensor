@@ -63,6 +63,33 @@ Light load: PWM forced, so the 4.93-5.07 V bound applies at all loads (DS); ligh
   analysed range but is an operating limit, not protection.
 
 ==============================================================================
+3b. CURRENT BREAKDOWN PER MODE (U4 VIN = BAT node) - equations shown
+==============================================================================
+Equations (boost in CCM, losses lumped into eta):
+  I_in = I_L,avg = VOUT * IOUT / (eta * VIN)          (input = battery current through F1)
+  BAT node: VIN = Vcell - I_in * R_path  (solved together; R_path 0.237 ohm, mostly ASSUME)
+  D = 1 - VIN * eta / VOUT;  dI_L = VIN * D / (L * fSW)
+  I_L,valley = I_L,avg - dI_L/2;  I_L,peak = I_L,avg + dI_L/2
+  U4 limits when I_L,valley reaches ILIM_valley (DS 1.55/1.85/2.25 A, only at VIN 3.6 V)
+  VOUT 5.07 V (DS max, worst for current), eta 0.85 (ASSUME), L 0.8-1.2 uH, fSW 2.0-2.8 MHz (DS at 3.6 V)
+  M1  cell 3.0 V: IOUT 0.264 A | BAT node 2.87 V | I_in(avg) 0.55 A | valley 0.08-0.33 A | peak 0.77-1.01 A
+  M1  cell 3.3 V: IOUT 0.264 A | BAT node 3.18 V | I_in(avg) 0.49 A | valley 0.03-0.27 A | peak 0.72-0.96 A
+  M1  cell 3.7 V: IOUT 0.264 A | BAT node 3.60 V | I_in(avg) 0.44 A | valley -0.01-0.23 A | peak 0.65-0.88 A
+  M1  cell 4.2 V: IOUT 0.264 A | BAT node 4.11 V | I_in(avg) 0.38 A | valley -0.02-0.19 A | peak 0.57-0.78 A
+  M2  cell 3.0 V: IOUT 0.745 A | BAT node 2.59 V | I_in(avg) 1.71 A | valley 1.26-1.50 A | peak 1.93-2.17 A
+  M2  cell 3.3 V: IOUT 0.745 A | BAT node 2.94 V | I_in(avg) 1.51 A | valley 1.05-1.29 A | peak 1.73-1.98 A
+  M2  cell 3.7 V: IOUT 0.745 A | BAT node 3.39 V | I_in(avg) 1.31 A | valley 0.85-1.09 A | peak 1.53-1.77 A
+  M2  cell 4.2 V: IOUT 0.745 A | BAT node 3.93 V | I_in(avg) 1.13 A | valley 0.71-0.93 A | peak 1.33-1.55 A
+  M2b cell 3.0 V: IOUT 0.881 A | BAT node 2.50 V | I_in(avg) 2.10 A | valley 1.65-1.89 A | peak 2.32-2.56 A  valley > 1.55 A: U4 in current limit -> 5V sags
+  M2b cell 3.3 V: IOUT 0.881 A | BAT node 2.86 V | I_in(avg) 1.84 A | valley 1.37-1.61 A | peak 2.06-2.30 A  valley may reach 1.55 A: U4 may limit
+  M2b cell 3.7 V: IOUT 0.881 A | BAT node 3.32 V | I_in(avg) 1.58 A | valley 1.12-1.36 A | peak 1.80-2.04 A
+  M2b cell 4.2 V: IOUT 0.881 A | BAT node 3.88 V | I_in(avg) 1.36 A | valley 0.93-1.15 A | peak 1.56-1.78 A
+  Negative valley values (M1) mean the inductor current reverses each cycle: normal in forced PWM.
+  If U4 reaches its limit, the real I_in is set by the limit, not by the load; 5V then falls.
+  ILIM below VIN 3.6 V is NOT specified (no ILIM-vs-VIN plot in DS 7.6): limiting of battery
+  current by U4 at low battery is UNPROVEN, not a hardware cap.
+
+==============================================================================
 4. FAULT: FB-to-VIN connection opens (single fault, P1)
 ==============================================================================
 DS: TPS610333 FB must be tied to VIN. Behaviour with FB open: UNKNOWN (no internal pull documented).

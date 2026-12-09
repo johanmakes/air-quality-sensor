@@ -1,56 +1,99 @@
-# D8 — Peak load at low battery: keep TPS610333, define an operating envelope
+# D8 — Peak load at low battery: load management (rev 2)
 
 **ENGINEERING CANDIDATE — NOT APPROVED FOR MANUFACTURING OR POWER-UP**
 
-- **Date:** 9 Dec 2026 (overnight follow-up to SR-21).
-- **Status:** desk analysis only. **No CAD change.**
+- **Date:** 9 Dec 2026, overnight.
+- **Rev 2** follows a review comment. Rev 1 wrongly called U4's current limit a "hardware cap" on battery current. That claim is **withdrawn**.
+- **No CAD change.** F1 and the PCB are unchanged.
 
-## Problem
+## 1. Problem
 
-After correcting U4's input to the BAT node (SR-21), U4 cannot supply the worst-case combined peak M2b at a low battery. M2b is 881 mA on 5V: OLED fully lit, Wi-Fi TX, LED white, buzzer and PMS start all at once. M2b exceeds U4's capability below about a 3.4 V cell, and M2 has only +3 % at a 3.0 V cell (CALC).
+U4's input is the **BAT node**: the cell voltage minus the drop across the pack PCM, the BQ24074 FET, the wiring, F1 and the switch. That path is about 0.237 Ω, mostly ASSUME. Once this drop is included (SR-21), the worst-case peak loads leave little or no headroom at a low battery.
 
-## Is the OLED current real?
+## 2. Current breakdown
 
-Yes. Two independent manufacturer sources agree:
+Source: `calc/calc-output-v2.1.txt` §3b, CALC.
 
-| Source | Figure | Converted to the module's 3.3 V input |
-|---|---|---|
-| Waveshare 2.42 in module wiki (MFR) | about 196 mA full-on at 3.3 V | — |
-| DM-OLED24-630 2.42 in SSD1309 datasheet (MFR, displaymodule.com) | Panel VCC 13 V: 100 % on 31.7 typ / **39.6 mA max**; 50 % 26.5 max; 30 % 19.1 max | Through the module's on-board boost (efficiency 0.75–0.85, ASSUME): about 184–208 mA full-on, about 120–140 mA at 50 %, about 85–100 mA at 30 % (CALC) |
+**Equations** (boost in continuous conduction, losses lumped into η):
 
-A "lower-current 2.42 in module" does not really exist: the current is set by the panel and by how many pixels are lit. A smaller panel would reduce it.
+- I_in = I_L,avg = V_OUT · I_OUT / (η · V_IN). This is the battery current through F1.
+- V_IN = V_cell − I_in · R_path, solved together with the line above.
+- D = 1 − V_IN · η / V_OUT
+- ΔI_L = V_IN · D / (L · f_SW)
+- I_L,valley = I_L,avg − ΔI_L/2
+- I_L,peak = I_L,avg + ΔI_L/2
 
-## Options considered
+**Inputs:**
+- V_OUT 5.07 V (DS max, the worst case for current).
+- η 0.85 (ASSUME).
+- L 0.8–1.2 µH (DS Coilcraft ±20 %).
+- f_SW 2.0–2.8 MHz (DS, at VIN 3.6 V only).
 
-| Option | Effect on M2b | Effect on battery / fuse | Verdict |
+| Mode (I_OUT on 5V) | Cell | BAT node | I_in avg (battery) | I_L valley | I_L peak | vs ILIM valley 1.55 A |
+|---|---|---|---|---|---|---|
+| M1 (0.264 A) | 3.0 V | 2.87 V | 0.55 A | 0.08–0.33 A | 0.77–1.01 A | far below |
+| M1 | 4.2 V | 4.11 V | 0.38 A | −0.02–0.19 A | 0.57–0.78 A | far below (current reverses: normal in forced PWM) |
+| M2 (0.745 A) | 3.0 V | 2.59 V | 1.71 A | 1.26–1.50 A | 1.93–2.17 A | close |
+| M2 | 3.3 V | 2.94 V | 1.51 A | 1.05–1.29 A | 1.73–1.98 A | below |
+| M2 | 3.7 V | 3.39 V | 1.31 A | 0.85–1.09 A | 1.53–1.77 A | below |
+| M2b (0.881 A) | 3.0 V | 2.50 V | (2.10 A if unlimited) | 1.65–1.89 A | 2.32–2.56 A | **above → U4 limits, 5V sags** |
+| M2b | 3.3 V | 2.86 V | 1.84 A | 1.37–1.61 A | 2.06–2.30 A | **may reach the limit** |
+| M2b | 3.7 V | 3.32 V | 1.58 A | 1.12–1.36 A | 1.80–2.04 A | below |
+| M2b | 4.2 V | 3.88 V | 1.36 A | 0.93–1.15 A | 1.56–1.78 A | below |
+
+## 3. TPS610333 current limit: what is guaranteed
+
+Source: DS SLVSGI6D rev D.
+
+| Figure | Value | Conditions | Status |
 |---|---|---|---|
-| **K. Keep TPS610333, define an operating envelope** (below) | M2b is not allowed by the envelope. If it happens anyway, U4 hits its current limit and 5V sags (brown-out → XIAO reset → load drops). | U4's valley limit (≤ 2.25 A at 3.6 V, DS) also caps the battery current near the pack 1C (2.0 A) and F1's rating. **This is a hardware cap on battery current.** | **Recommended** |
-| T. Switch to TPS61235P (fixed 5.0/5.1/5.2 V, valley 6.5–9.5 A, OVP 5.60–5.93 V, VQFN-9, LCSC C544673) | Plenty of capability (CALC about 2.9 A at a 2.5 V BAT node) | **Removes the cap:** M2b would then draw 1.9–2.1 A at a 3.0 V cell (> pack 1C, F1 140 %), and a fault could draw much more. Its recommended VIN max is VOUT − 0.6 V = 4.4 V at VOUT min 5.0 V, but the BQ24074 OUT can be 4.5 V with USB (DS VO(REG) max): **outside the recommended range.** FB must be tied to VOUT, so the open-FB fault class remains. | **Rejected**: makes the battery side worse |
-| R. Lower the path resistance | Each 0.1 Ω saved adds about 0.17–0.2 V at the BAT node | Helps all modes | Desk only: most of the 0.237 Ω is ASSUME (PCM, charger FET, wiring). Short, thick wires to J2/J3 are cheap and worth specifying. |
-| S. Smaller OLED | Removes most of the OLED term | — | Product decision (the 2.42 in screen was the student's choice); not changed |
+| Valley current limit, min / typ / max | 1.55 / 1.85 / 2.25 A | **VIN = 3.6 V, VOUT = 5.0 V** (§7.5) | Guaranteed only at these conditions. TJ range as for the §7.5 table. |
+| Valley limit at any other VIN (2.5–3.5 V, 3.7–4.5 V) | — | — | **UNKNOWN.** §7.6 has no ILIM-vs-VIN plot. **Not extrapolated.** |
+| Pre-charge current | 330 mA typ | VIN 1.8–5.5 V, VOUT < 0.4 V | Typical only |
+| Max pre-charge current | 800 typ / 1100 max mA (table) | VIN 2.4 V, VOUT > 0.4 V | The DS text (§8.3.2) says "900 mA typical": internal inconsistency |
 
-## Operating envelope (option K)
+**Therefore:** U4's limit **may** reduce battery current when the load exceeds what U4 can deliver. Below VIN 3.6 V this is **UNPROVEN**. It must not be counted as a hardware limit on battery current. The hardware protections in the battery path are:
+- the pack PCM (thresholds UNKNOWN);
+- the BQ24074 battery-path short-circuit cut-off (DS, 250 µs deglitch);
+- F1.
 
-These are **load-scheduling rules, not protection** (P8). The hardware protections are PCM → BQ24074 short-circuit cut-off → F1 → U4 current limit. They are what bound a fault.
+**F1 is not shown to be coordinated with these** (M-6). F1 stays at 2 A. The outside review also advised against raising it to 2.5–3 A.
 
-1. **Low-battery cut-off on the BAT node:** VBAT_ADC (BAT/2) measures U4's actual input.
-   - Stop Wi-Fi TX, buzzer and LED white when BAT under load < 3.2 V.
-   - Shut down when BAT < 3.0 V.
-   - Thresholds are CALC from section 3 of the calc output; they need bench confirmation.
-2. **OLED:** limit the lit area to about 30 % (≤ about 100 mA, CALC) and use a reduced contrast. Never use full-white screens.
-3. **Never overlap the following:**
-   - Wi-Fi TX bursts with the PMS fan start;
-   - the buzzer with the LED at full white.
-4. **Start the PMS5003** at least 2 s after boot, with Wi-Fi idle.
+## 4. OLED boundary (M2b)
 
-Envelope load (M2 with OLED ≤ 30 %): about 0.785 A peak (CALC). U4 margin at a 3.3 V cell: +10 %; at 3.0 V: −3 %. **So the cut-off in rule 1 must act before the cell reaches about 3.2 V under load.**
+- **Rail:** the OLED is fed from **3V3**: J9.2, from the XIAO's SGM6029 regulator, which is fed from 5V through D1 and the XIAO's own diode (CAD).
+- **Waveshare 2.42 in module:** about **196 mA all pixels on, at the module's 3.3 V input** (MFR, wiki). This figure already includes the module's own 3.3 V → 13 V converter losses.
+- **DM-OLED24-630 datasheet:** gives the **panel** current at VCC 13 V: 100 % on, 31.7 typ / 39.6 mA max (MFR).
+  - Converted to the module's 3.3 V input: 13 × 0.0396 / (3.3 × η_module).
+  - With η_module 0.75–0.85 (ASSUME), that is **184–208 mA**.
+  - The two sources are consistent.
+- **On the 5V rail:**
+  - M2b uses OLED 196 mA instead of 60 mA, so +136 mA at 3V3.
+  - Through the SGM6029 (η 0.85 ASSUME, input 3.86 V), that is about +136 mA at 5V.
+  - So M2b = 0.881 A vs M2 0.745 A (CALC).
+- **Our generic module is unidentified.** Similar current is assumed until it is documented or measured.
 
-## What this does NOT fix
+## 5. Decision: load management (not a safety control)
 
-- P1b (FB-open over-voltage) is unchanged.
-- If firmware fails, M2b can occur. Then 5V sags and the board browns out. **This is not a hazard on paper**, because U4's current limit caps the battery current. U4's limit below VIN 3.6 V is UNKNOWN (M-2).
-- At about 2.2–2.6 A average input, F1 is at 110–130 % of its 2 A rating. The fuse's time to open in that range is not specified (M-6).
+- Keep U4 = TPS610333.
+- A stronger boost (TPS61235P, valley 6.5–9.5 A, LCSC C544673) was **not** chosen:
+  - it raises the possible battery and fault currents;
+  - its recommended VIN max (VOUT − 0.6 V = 4.4 V at VOUT min 5.0 V) is below the BQ24074 OUT maximum with USB (4.5 V, DS);
+  - its FB pin must still be tied to VOUT, so the open-FB fault class remains.
 
-## Review status
+**Load-management rules.** These are firmware operating limits. They keep the device inside the analysed range. **They are not protection (P8)**: if the firmware fails, protection still rests on the PCM, the BQ24074 and F1.
 
-No board change, so no reviewer agreement is needed for CAD. The reasoning is open to outside review.
+1. Measure the BAT node with VBAT_ADC:
+   - Below 3.2 V under load: no Wi-Fi TX bursts, no buzzer, no LED white.
+   - Below 3.0 V: shut down.
+   - The thresholds are CALC and need bench confirmation.
+2. OLED: at most about 30 % of pixels lit, at reduced contrast. Never use full-white screens.
+3. Never overlap Wi-Fi TX with the PMS fan start, or the buzzer with LED white.
+4. Start the PMS at least 2 s after boot, with Wi-Fi idle.
+
+## 6. What this does not fix
+
+- P1b (FB-open over-voltage).
+- Fuse coordination (M-6).
+- ILIM below 3.6 V (M-2).
+- If the rules fail at a low battery, 5V sags and the board browns out. Whether U4 then limits the battery current is **not established**.
