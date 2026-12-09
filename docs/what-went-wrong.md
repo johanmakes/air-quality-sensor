@@ -1,0 +1,104 @@
+# What went wrong (and why)
+
+This is a running log of every problem I found, why it happened and what I changed. It gets updated every time the design changes. Nothing has been built yet, so every problem here was caught on paper, in reviews of the design files, before it could cost a board or damage a part.
+
+**How to read each entry:**
+- **Problem:** what was wrong.
+- **Why it happened:** the root cause.
+- **Fix:** what I changed, and in which version.
+- **Lesson:** what I'd do differently from the start.
+
+---
+
+## PCB v1 (first carrier board)
+
+### The slide power switch was too weak
+- **Problem:** the on-board slide switch (SW1) was rated 0.3 A, but the device draws about 0.43 A on average, with higher peaks.
+- **Why it happened:** I picked a small switch to fit the board before adding up the current. The PMS5003 fan, the MiCS-5524 heater and the boost converter's losses add up fast.
+- **Fix:** v1.1 removed SW1. A panel rocker on J3 (NKK CWT12AAS1, 4 A at 30 V DC) is now the only power switch.
+- **Lesson:** add up every load's current before choosing any part in the power path.
+
+### The battery would last hours, not days
+- **Problem:** the first plan said "about 3 days" of battery. The calculation says about 7 hours running continuously (3000 mAh pack).
+- **Why it happened:** the estimate assumed the sensors would sleep most of the time. The particle sensor fan and the gas sensor heater are the big loads.
+- **Fix:** docs corrected. The firmware will need to sleep the PMS5003 and switch off the MiCS heater between readings. Real battery life still has to be measured.
+- **Lesson:** do a power budget with real datasheet currents before promising a battery life.
+
+### The gas sensor heater was on at power-up
+- **Problem:** the MiCS-5524 heater turns **off** when its enable pin is high, so with nothing driving it, the heater ran at boot and in sleep.
+- **Why it happened:** the enable logic is the opposite of what I expected, and the pin needs 5 V logic while the ESP32 runs at 3.3 V.
+- **Fix:** a pull-up keeps the heater off by default, and a 74AHCT125 buffer level-shifts the control signal.
+- **Lesson:** read the breakout board's schematic, not just the sensor's datasheet.
+
+### Other v1 issues
+- A solder jumper pair (JP1/JP2) put 3.3 V and GND only 0.3 mm apart. Removed in v1.1; the OLED is wired by name instead.
+- The 1N5817 diode I chose was discontinued by one maker. Switched to the onsemi 1N5817G.
+- The two big capacitors stood 11 mm tall and would hit the screen. They are now laid flat.
+
+## PCB v1.1 (added protection)
+
+### A reversed battery plus USB could cook the board
+- **Problem:** v1.1 added two MOSFETs (Q2, Q5) to block a reversed battery. But with a reversed, partly discharged battery (2.4–3.1 V) **and** USB plugged in, both could turn half on, passing about 1 A and turning about 7 W into heat.
+- **Why it happened:** I checked the "battery reversed" case and the "USB plugged in" case separately, not together. The worst case needed the lowest guaranteed MOSFET threshold voltages.
+- **Fix:** v1.2 added Q6 with R24/R25 as an interlock that holds Q2 off when the battery is reversed.
+- **Lesson:** test fault cases in combination, and use the datasheet's minimum and maximum values, not the typical ones.
+
+### The over-voltage cut-off fails "on"
+- **Problem:** if a resistor in the cut-off circuit fails, the circuit fails toward ON. It stops protecting instead of cutting power.
+- **Why it happened:** the circuit is designed to be on by default, so most failures leave it on.
+- **Fix:** v1.4 added a second, independent over-voltage stop inside the new boost chip. See below for why that still isn't enough.
+
+## PCB v1.2
+
+### The boost module could run away
+- **Problem:** the MT3608 boost module has a small trimmer. If the trimmer fails open, the output voltage can climb with no real limit, possibly past the 40 V rating of the cut-off MOSFET.
+- **Why it happened:** cheap modules have no output over-voltage protection, and the trimmer is a weak point.
+- **Fix:** v1.3 tried to clamp it (below). v1.4 replaced the module entirely.
+
+### Smaller v1.2 issues
+- Swapping the battery + and − wires at the charger pads (J2) is not protected by anything on the board.
+- A sustained 1.5 A load would overheat the reverse-protection MOSFET, because the copper around it is too small to spread the heat.
+
+## PCB v1.3 (fuse + clamp)
+
+### The clamp diode was the wrong kind of part
+- **Problem:** v1.3 added a P6KE7.5A TVS diode to clamp the boost output and a 2 A fuse to blow if it conducted. A second review showed the TVS would have to absorb 3–14 W continuously, but it can only shed about 2 W on this board.
+- **Why it happened:** a TVS diode is made to absorb short spikes, not a steady fault. I used a pulse part as a DC clamp.
+- **Also wrong:** I wrote that the fuse would open in ≤ 4 ms. The real fault current (2–11 A) doesn't support that, and the fuse's behaviour between 2 and 4 A isn't guaranteed. That claim was withdrawn.
+- **Fix:** v1.4 removed the TVS and the MT3608. Protection now comes from parts with datasheet guarantees.
+- **Lesson:** check a protection part's continuous power rating, not just its voltage. Don't stack protection onto a module that has none. Replace the module.
+
+## PCB v1.4 (current: TI boost chip, Adafruit charger and battery)
+
+v1.4 swapped the generic modules for parts with real datasheets: a TI TPS61023 boost on the board, the Adafruit #4755 charger and the Adafruit #2011 protected battery. The review still put it on **engineering hold**. Details are in [design-review-v1.4.md](design-review-v1.4.md).
+
+### The boost layout doesn't match TI's reference
+- **Problem:** the inductor sits beside the chip, so the output-capacitor current returns through vias. TI's layout keeps it on the top layer.
+- **Why it happened:** I placed parts where they fit before checking TI's layout figure.
+- **Fix (planned):** re-place L1, C10 and C11 to copy TI's layout.
+- **Lesson:** for any switching regulator, start the layout from the datasheet's layout example.
+
+### No part promises how fast it reacts
+- **Problem:** none of the over-voltage parts gives a maximum response time, so a worst-case spike (modelled at 5.4–6.1 V) can't be proven to stay under the LED's 5.5 V limit.
+- **Why it happened:** a datasheet "typical" value isn't a guarantee, and I needed a guarantee.
+- **Fix (planned):** add an eFuse with over-voltage lockout and extra output capacitance.
+
+### The battery's own protection is a mystery
+- **Problem:** the exact trip settings of the pack's protection chip aren't published, and the board has no defined way to recharge a pack whose protection has tripped.
+- **Fix (planned):** recover a tripped pack with a standalone charger, and have the firmware shut down at 3.3 V or above. Find or measure the real settings.
+
+## Case
+
+| Version | Problem | Why | Fix |
+|---|---|---|---|
+| v1 → v2 | Looked boxy; no way to hang it | First version was a fit test | Rounded shape, keyhole wall mount |
+| v2 → v3 | Too thick on the wall | The screen position added depth | Moved the screen front-left beside them: 7 mm thinner (48 mm) |
+| v3 → v3.1 | Slot for a switch that no longer existed | PCB v1.1 removed SW1 | Slot closed |
+| v3.1 → v3.2 | Rocker switch hole the wrong size | Changed to the NKK switch, which needs a 19.2 × 6.8 mm cut-out and a thin panel | Resized the hole, thinned the wall to 1.6 mm |
+| v3.2 (open) | Still has the bay for the old TP4056 charger | PCB v1.4 changed to the Adafruit #4755 charger and a smaller battery | Next case version |
+
+## Process problems
+
+- **ERC never run in KiCad 8/9.** The design was checked with KiCad 7 (DRC clean), but the electrical rules check needs a newer version. This is required before ordering.
+- **Some datasheet drawings were never checked by eye.** A few part footprints (Q2, Q3, Q5, SK6812, L1) still need a visual check against their drawings.
+- **Nothing is tested.** All numbers are calculations. The first real board must be checked by a qualified person before running on battery.

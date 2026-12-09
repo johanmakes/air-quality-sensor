@@ -1,0 +1,50 @@
+Refs,Qty,Part,Manufacturer part number,Where checked,Distributor PN,Stock seen,Unit price (USD),Notes
+U1,1,Seeed XIAO ESP32-S3,Seeed 113991114,Mouser,713-113991114,"1,406",7.49,Plugs into two 7-pin sockets
+U1 sockets,2,7-pin female header 2.54 mm,Sullins PPTC071LFBN-RC,Digi-Key,,not confirmed,~0.70,Any 2.54 mm female header strip works; solder male pins on the XIAO
+J5,1,4-pin female header 2.54 mm,Sullins PPTC041LFBN-RC,Digi-Key,,not confirmed,~0.50,MiCS5524 socket
+J10,1,6-pin female header 2.54 mm,Sullins PPTC061LFBN-RC,Digi-Key,,not confirmed,~0.60,BME680 socket
+"J2, J6, J8, J9",1,40-pin male header strip 2.54 mm (break to 4+3+8+7),Sullins PREC040SAAN-RC,Digi-Key,,not confirmed,~1.00,J2 = wire pads for the Adafruit #4755: solder wires straight into the holes if you prefer. J3 takes the switch wires directly
+J1,1,JST-PH 2-pin vertical socket (battery),JST B2B-PH-K-S(LF)(SN),Mouser,306-B2BPHKSLFSNPP,"11,730 (cached Nov 7)",0.12,"Battery: Adafruit #2011 plugs in here ONLY (pin 1 minus, pin 2 plus; Adafruit states its polarity matches its own boards). Reversed plug: protected by Q2/Q5/Q6 by design (calculation only, not tested)"
+J3 (panel switch),1,"Snap-in rocker switch, SPDT ON-ON used as ON-OFF, 4 A @ 30 V DC",NKK CWT12AAS1,Digi-Key,360-1727-ND,"1,496 (Digi-Key CA, Dec 8)",~5.60 (CAD 7.69),The only power switch. Wire common + one outer terminal to J3. DC rating from NKK datasheet. Panel cut-out bigger than the KCD11 one: measure before printing the lid. Generic KCD11 has no published DC rating
+SW2,1,6 x 6 mm tactile button,TE 1825910-6,Mouser,650-1825910-6,"53,286 (cached Oct 31)",0.12,Short press = mute; hold 10 s = show the setup QR again
+BZ1,1,Active buzzer 5 V 12 mm (7.6 mm pin spacing),PUI Audio AI-1223-TWT-5V-2-R,Mouser,665-AI1223TWT5V2R,758,3.97,Also 1,703 at Digi-Key. + pin = pin 1 (square pad)
+Q1,1,NPN transistor TO-92,onsemi PN2222ABU,Digi-Key,,"120,206",0.32,E-B-C pinout. A 2N2222A from another maker may be C-B-E: don't swap
+U2,1,Quad 3.3 V to 5 V buffer DIP-14,TI SN74AHCT125N,Digi-Key,296-4655-5-ND,"1,793 (cached Oct 23)",0.95,Optional: a 14-pin DIP socket under it
+D1,1,Schottky diode 1 A DO-41,onsemi 1N5817G (or ST 1N5817),Mouser or Digi-Key,,not checked,~0.40,Band (cathode) toward the XIAO 5V pin. Diodes Inc 1N5817-T is discontinued; any 1N5817 in DO-41 fits
+D2,1,Signal diode DO-35,Diotec 1N4148,Mouser,637-1N4148,"248,339 (cached Oct 27)",0.12,Buzzer flyback; band toward 5V
+F1,1,"Fuse 2 A very fast-acting, axial (PICO II), 125 V",Littelfuse 0251002.MXL,Littelfuse 251 datasheet (rev 09/26/24); CPC/Farnell product page,,not checked,~0.50 (not checked),"v1.4: BATTERY SIDE, J1 plus to Q2 (BATT_J to BATT_IN). Hand-solder lying flat; lead fit to the 10.16 mm holes NOT VERIFIED. Replace only with the same type and rating"
+Q2,1,P-channel MOSFET -30 V -4 A SOT-23,Alpha & Omega AO3401A,JLCPCB assembly (LCSC C15127),,not checked here,~0.40,"SOLDERED BY JLCPCB (see jlc-assembly-*.csv). Reverse-battery, plus line. Pins 1 G, 2 S, 3 D"
+Q3,1,P-channel MOSFET -40 V SOT-23,Vishay Si2319CDS-T1-GE3,JLCPCB assembly (LCSC C146287),,not checked here,~0.40,"SOLDERED BY JLCPCB. 5V over-voltage cut-off switch (moved to 39.5,53.5 in v1.4). Rds(on) < 108 mOhm at -4.5 V. Pins 1 G, 2 S, 3 D"
+Q6,1,N-channel MOSFET 50 V SOT-23,onsemi BSS138LT1G,JLCPCB assembly (LCSC C82045),,not checked here,~0.10,"SOLDERED BY JLCPCB. v1.2: reverse-battery interlock for Q2. Pins 1 G, 2 S, 3 D"
+"R24, R25",2,"100 k (R24) and 1 k (R25), 1 %, 0603 SMD",UNI-ROYAL 0603WAF1003T5E / 0603WAF1001T5E,JLCPCB assembly (LCSC C25803 / C21190),,not checked here,~0.01,"SOLDERED BY JLCPCB. v1.2: R24 holds Q2 off, R25 = gate resistor for Q5/Q6"
+Q5,1,N-channel MOSFET 30 V 5.7 A SOT-23,Alpha & Omega AO3400A,JLCPCB assembly (LCSC C20917),,not checked here,~0.40,"SOLDERED BY JLCPCB. Reverse-battery (minus line); v1.4 source = GND. Pins 1 G, 2 S, 3 D. Don't mix up with the AO3401A"
+U3,1,"Adjustable shunt reference TL431, 0.5 % (B grade), TO-92",TI TL431BCLP,Digi-Key,,not checked here,~0.60,"Pins 1 REF, 2 anode, 3 cathode (flat side as drawn). Must be the B grade (0.5 %): the trip window assumes it. Rated 0-70 C"
+Q4,1,PNP transistor 40 V 200 mA TO-92,onsemi 2N3906BU,Digi-Key,,not checked here,~0.20,E-B-C pinout. A 2N3906 from another maker may differ: check its datasheet
+C8,1,"1 nF ceramic disc, C0G/NP0, 50 V, 2.5 mm pitch",any (C0G/NP0),Digi-Key or Mouser,,not checked here,~0.20,Filters boost ripple at U3 (with R18||R19 = 524 ohm: 0.52 us)
+R20,1,"3.3 k 1 % 0.6 W axial (0207 size, same footprint)",Vishay MBB02070C3301FC100,Mouser or Digi-Key,,not checked here,~0.30,Takes up to 0.23 W if the boost is turned to max: rated 0.6 W (0.4 W at 125 C film temp). Any MBB0207 3.3k 1% packaging code is fine
+"C1, C2",2,100 uF 16 V electrolytic 5 mm dia 2 mm pitch,Panasonic EEU-FR1C101,Mouser,667-EEU-FR1C101,"4,756",0.38,Long leg (+) in the square pad
+"C3, C4, C5, C6, C7",5,100 nF ceramic 2.5 mm pitch,TDK FG18X7R1H104KNT06,Mouser,810-FG18X7R1H104KNT6,"22,877 (cached Dec 4)",0.27,
+"R8, R10, R15, R16, R21, R22",6,10 k 1/4 W axial,YAGEO MFR-25FBF52-10K,Mouser,603-MFR-25FBF52-10K,"64,393",0.10,10.16 mm hole spacing
+"R1, R2, R3, R4, R5, R6, R17, R23",8,100 k 1/4 W axial,YAGEO MFR-25FBF52-100K,Mouser,,same family (not checked one by one),0.10,10.16 mm hole spacing
+"R9, R11, R12",3,1 k 1/4 W axial,YAGEO MFR-25FBF52-1K,Mouser,,same family (not checked one by one),0.10,10.16 mm hole spacing
+R7,1,330 ohm 1/4 W axial,YAGEO MFR-25FBF52-330R,Mouser,,same family (not checked one by one),0.10,10.16 mm hole spacing
+"R13, R14",2,4.7 k 1/4 W axial,YAGEO MFR-25FBF52-4K7,Mouser,,same family (not checked one by one),0.10,I2C pull-ups; 10.16 mm hole spacing
+"JP3, JP4",0,Solder jumpers (no part),,,,,,"Bridge to C (SCL) or D (SDA) to match your BME680 wiring. For Adafruit #3660 wired as in D-CONNECTOR-PINOUTS: JP3 = C, JP4 = D"
+H1-H4,4,M3 screws + standoffs,,,,,,
+MODULE,1,MiCS5524 gas sensor breakout,Adafruit 3199,Mouser,485-3199,27,14.95,Adafruit itself showed only 1 left on Dec 8
+MODULE,1,PMS5003 particle sensor + cable + adapter board,generic,Amazon (per build plan),,not checked here,15-18,Adapter board pins must go to J8 in order 5V GND SET RX TX RST; check its printing
+MODULE,1,"BME680 breakout (recommended: Adafruit #3660, wired with 4 wires)",Adafruit 3660,Adafruit (product page),,not checked here,not checked,"Does NOT plug into J10 (7 pins, different order). Wire Vin->J10.1, GND->J10.2, SCK->J10.3 with JP3 bridged to C, SDI->J10.4 with JP4 bridged to D. Leave SDO, CS, 3Vo open. See D-CONNECTOR-PINOUTS-v1.3.md. A generic board is only OK after you check its printed pin order"
+MODULE,1,"2.42 in SSD1309 128x64 OLED, 7-pin (GND VCC SCL SDA RES DC CS)",generic,Amazon (per build plan),,not checked here,15-20,Set to I2C mode (move the resistor per the seller notes). Mounts in the lid; 7 female-female jumper wires (~10 cm) to J9. Adafruit 2719 ($39.95) also works
+PCB,5,Custom PCB 90 x 70 mm 2-layer 1.6 mm,aqs-v1.4-gerbers-jlcpcb.zip,JLCPCB,,,~2-5 boards + shipping (GUESS),Upload E-manufacturing/aqs-v1.4-gerbers-jlcpcb.zip with jlc-assembly-bom/cpl-v1.4.csv; CHECK U4 and LED1 rotation in the preview
+OLED cable,7,Female-female jumper wires 10 cm,generic,Amazon,,not checked here,~0.10,J9 to the OLED in the lid
+U4,1,"Boost converter 5.5 V 1 MHz, SOT-563 (DRL)",TI TPS61023DRLR,JLCPCB assembly (LCSC C919459),,not shown (Extended),~0.5 (not checked),SOLDERED BY JLCPCB. v1.4: replaces the MT3608 module. Set to 4.85 V by R26/R27. CHECK pin-1 rotation in JLC preview
+L1,1,"Inductor 1.0 uH 20 %, Isat 9.0 A, 4 x 4 x 2.1 mm",Coilcraft XEL4020-102MEC,JLCPCB assembly (LCSC C19191618),,"43 available (JLC, Dec 8)",not checked,SOLDERED BY JLCPCB. Do not substitute without re-checking Isat and land pattern
+C9,1,10 uF 25 V X5R 0805,Samsung CL21A106KAYNNNE,JLCPCB assembly (LCSC C15850),,not checked,~0.01,SOLDERED BY JLCPCB. U4 input capacitor
+"C10, C11",2,22 uF 25 V X5R 1206,Samsung CL31A226KAHNNNE,JLCPCB assembly (LCSC C12891),,not checked,~0.03,SOLDERED BY JLCPCB. U4 output capacitors
+R26,1,715 k 0.1 % 25 ppm 0603 thin film,RESI PTFR0603B715KP9,JLCPCB assembly (LCSC C2849082),,"1,025 (LCSC, Dec 8)",not checked,SOLDERED BY JLCPCB. U4 feedback top: must be 0.1 %
+R27,1,100 k 0.1 % 25 ppm 0603 thin film,RESI PTFR0603B100KP9,JLCPCB assembly (LCSC C328419),,not shown (Extended),not checked,SOLDERED BY JLCPCB. U4 feedback bottom: must be 0.1 %
+R18,1,1.10 k 0.1 % 25 ppm 0603 thin film,RESI PTFR0603B1K10P9,JLCPCB assembly (LCSC C351674),,"49,960 (LCSC, Dec 8)",not checked,SOLDERED BY JLCPCB. v1.4: cut-off divider top (was 11.3k THT): must be 0.1 %
+R19,1,1.00 k 0.1 % 0603 thin film,RESI PTFR0603B1K00P9,JLCPCB assembly (LCSC C328422),,listing not opened,not checked,SOLDERED BY JLCPCB. v1.4: cut-off divider bottom (was 10.2k THT): must be 0.1 %
+LED1,1,"Addressable RGB LED 5 x 5 mm, VDD abs max 5.5 V",Opsco SK6812,JLCPCB assembly (LCSC C5378720),,not shown (Extended),not checked,SOLDERED BY JLCPCB. v1.4: replaces WS2812B (5.3 V max). CHECK pin-1 corner in JLC preview
+MODULE,1,USB-C LiPo charger with load sharing (TI BQ24074),Adafruit 4755,Adafruit product page,,"In stock (Adafruit, page cached Oct 26)",14.95,"Wire LIPO->J2.1, GND->J2.2 and J2.4, OUT->J2.3. LEAVE ITS BATTERY JST EMPTY. No battery protection on the module: the pack provides it"
+MODULE,1,"LiPo 3.7 V 2000 mAh with protection circuit, JST-PH, 60 x 36 x 7 mm",Adafruit 2011 (PKCELL LP-803860),Adafruit product page; PKCELL datasheet via Mouser,,not checked,not checked,Plugs into J1 only. Max continuous discharge 1C = 2.0 A (PKCELL). PCM thresholds not published

@@ -1,0 +1,33 @@
+# Design history
+
+Everything below happened in December 2026. **No version has been built or tested;** each revision came from a review of the previous one on paper.
+
+## Sensors and architecture
+
+- First idea: ESP32 + Adafruit PMSA003I + BME688 + MQ-2 gas sensor.
+- Because of the $70-80 budget and a custom PCB, the plan moved to a **XIAO ESP32-S3**, generic **PMS5003**, **BME680**, and **MiCS-5524** instead of the MQ-2 (much lower heater power). ENS160 was rejected for power and warm-up time.
+- Screen grew from a 1.3 in to a **2.42 in SSD1309 OLED** mounted in the lid. Touch was considered and not used.
+- One button: **MUTE**. Login QR shown once on first boot; hold MUTE 10 s to show it again.
+
+## PCB versions
+
+| Version | What changed | Why |
+|---|---|---|
+| **v1** | First carrier board, 90 × 70 mm, 2 layers. XIAO fed from an MT3608 5 V boost module through a Schottky diode. 74AHCT125 buffer for the MiCS heater enable (needs 5 V logic) and the LED. BME680 in a slot-isolated corner. Designed in KiCad from Python scripts and auto-routed | Get every module onto one board |
+| v1 review | MiCS heater pull-up (heater off at boot), gas divider 100k/100k, SW1 slide switch overloaded → use a panel rocker on J3, capacitors laid flat under the screen | Audit findings |
+| **v1.1** | Slide switch removed (rocker on J3 is the only switch). **Reverse-battery protection** (Q2 P-FET + Q5 N-FET). **Over-voltage cut-off** (TL431 + PNP + Q3 P-FET, trips ~5.2–5.4 V). Solder jumpers JP1/JP2 removed | A reversed battery or a boost fault could destroy the XIAO and sensors |
+| **v1.2** | Q6 + R24/R25 interlock so a reversed battery plus USB charging can't turn Q2 half-on. Q3 upgraded to a 40 V part (Si2319CDS) | Review found a reversed-battery + USB fault that could reach ~1 A / 7 W |
+| **v1.3** | 2 A fast fuse F1 added, P6KE7.5A TVS clamp on the boost output, power flags for ERC | Bound an MT3608 runaway (its trimmer can fail and send the output very high) |
+| v1.3 review | The TVS is a pulse part being used as a DC clamp (3–14 W fault vs ~2 W it can shed); fuse behaviour in the 2–4 A band not guaranteed → **protection not defensible** | Second design review |
+| **v1.4** | MT3608 module and TVS removed. **TI TPS61023 boost on the board** at a fixed 4.85 V with built-in OVP. Cut-off retuned with 0.1 % resistors (5.200–5.335 V). Fuse moved to the battery side. TP4056 replaced by the **Adafruit #4755** charger (load sharing, timers, input OVP). Generic battery replaced by the protected **Adafruit #2011** 2000 mAh pack. LED changed to the SK6812 (5.5 V max vs 5.3 V). Wider battery traces | Replace unprotected modules with parts that have datasheet guarantees |
+| v1.4 review (Dec 9) | **Engineering hold:** boost layout deviates from TI's reference; no protection path has a guaranteed response time, so the worst-case peak can't be proven below 5.5 V; battery pack protection values unknown | Third design review |
+
+## Case versions
+
+See [case.md](case.md#version-summary).
+
+## What I learned
+
+- Cheap modules (TP4056, MT3608) are easy to wire but come with no guarantees, which made the protection circuits around them hard to prove safe. Moving to parts with real datasheets (TPS61023, BQ24074) made the design easier to check.
+- Every review was done on paper. The next step that matters most is a qualified person reviewing the power circuit and testing a real board.
+- I kept every old version and wrote a change log for each one, so a reviewer can see why each part is there.
