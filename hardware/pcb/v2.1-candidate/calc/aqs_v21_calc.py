@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""AQS v2.1 ENGINEERING CANDIDATE - power calculations (Dec 9, 2026).
+
+ENGINEERING CANDIDATE - NOT APPROVED FOR MANUFACTURING OR POWER-UP.
+Nothing here is a measurement. Every input carries a label:
+  DS     manufacturer datasheet (document named in REFERENCES.md)
+  MFR    manufacturer web page / module schematic
+  CAD    read from the v2.1 candidate KiCad files
+  CALC   computed here
+  ASSUME engineering assumption (a reviewer must confirm or replace it)
+  UNKNOWN the documents do not give it; no number is substituted
+This script replaces calc/aqs_power_calc.py from the v2.0 proposal. Corrections against that
+script are listed in section 0 and printed. Run: python3 -I aqs_v21_calc.py
+"""
+import math
+
+
+def h(t):
+    print("\n" + "=" * 78 + "\n" + t + "\n" + "=" * 78)
+
+
+h("0. CORRECTIONS AGAINST THE v2.0 PROPOSAL SCRIPT (aqs_power_calc.py)")
+for c in [
+    "C-1 LP38692 accuracy: v2.0 used +/-5 % at VIN 5.135-5.42 V. DS gives that accuracy only for"
+    " VIN >= VOUT + 1 V (6.0 V). With the proposed boost the LDO never meets that condition, so the"
+    " 4.75-5.25 V output bound does not apply at all. (DS SNVS322)",
+    "C-2 LP38692 dropout: v2.0 interpolated linearly between 0.1 A and 1 A. That is not a conservative"
+    " bound (no DS curve guarantees linearity). A resistive model through the 1 A max point (0.8 ohm)"
+    " or a 1 ohm model gives 5V as low as 4.48-4.62 V at 0.65 A, below the PMS5003/AHCT125 4.5 V minimum"
+    " at the 1 ohm point. Printed in section 6.",
+    "C-3 LP38692 fault bound: v2.0 claimed 5V <= 5.25 V when the boost runs to OVP. With VIN 5.5-6.0 V"
+    " the VIN >= VOUT+1 V condition again fails, and the transient response is given only as plots."
+    " The bound is not guaranteed.",
+    "C-4 Start-up: v2.0 section 9 reused the v1.4 path resistance (with Q2/Q5) for the v2.0 path."
+    " Recomputed here for the v2.1 path (section 7).",
+    "C-5 Boost current limit: v2.0 never checked whether the boost can deliver the M2 peak. TPS610333"
+    " valley limit 1.55 A min is DS only at VIN 3.6 V; section 3 shows the margin and what is UNKNOWN.",
+    "C-6 Load budget: buzzer now uses the PUI product-page figure (MFR), M4 recomputed at 5.0 V;"
+    " new mode M2b uses 196 mA OLED full-on (Waveshare 2.42in module, MFR) - the old 20-60 mA OLED"
+    " ASSUME was likely far too low. PMS in-rush stays UNKNOWN.",
+    "C-7 v1.4 calc_v14.py / cutoff.py model the TL431 cut-off and the 715k/100k divider. Both are removed"
+    " in v2.1, so those scripts no longer describe the candidate (kept unchanged in the v1.4 zip).",
+]:
+    print(" ", c)
+
+# ---------------------------------------------------------------------------
+h("1. TPS610333 (U4) FIXED 5 V BOOST - DS SLVSGI6D")
+VO_MIN, VO_TYP, VO_MAX = 4.93, 5.00, 5.07   # DS: FB tied to VIN, VIN < VOUT, PWM mode
+OVP = (5.50, 5.75, 6.00)                     # DS: VOUT rising, 0.11 V hysteresis, no response time
+ILIM_V = (1.55, 1.85, 2.25)                  # DS: valley current limit, specified at VIN 3.6 V, VOUT 5 V
+FSW = (2.0e6, 2.8e6)                         # DS: switching frequency range used (min / max)
+L_NOM = 1.0e-6                               # CAD: L1 XEL4020-102ME
+L_TOL = 0.20                                 # DS (Coilcraft): +/-20 %
+L_RANGE = (L_NOM * (1 - L_TOL), L_NOM * (1 + L_TOL))
+print(f"VOUT {VO_MIN}/{VO_TYP}/{VO_MAX} V (DS; needs FB=VIN, MODE high = forced PWM, VIN < VOUT)")
+print("CAD check: U4 pin 5 FB, pin 3 MODE, pin 2 EN, pins 1 VIN -> BAT; pin 4 PG -> GND")
+print(f"OVP {OVP[0]}/{OVP[1]}/{OVP[2]} V, response time UNKNOWN (DS gives none)")
+print(f"Valley current limit {ILIM_V} A at VIN 3.6 V only (DS); at VIN 3.0 V: UNKNOWN")
+print(f"L1 1.0 uH +/-20 % -> {L_RANGE[0]*1e6:.2f}-{L_RANGE[1]*1e6:.2f} uH; DS effective L range 0.33-1.3 uH: inside")
+print("Light load: PWM forced, so the 4.93-5.07 V bound applies at all loads (DS); light-load"
+      " efficiency cost UNKNOWN (DS curves typical only)")
+
+# ---------------------------------------------------------------------------
+h("2. LOAD BUDGET (currents at the rail named)")
+# 3V3 rail, from the XIAO's SGM6029 buck
+i3 = {
+    "ESP32-S3 Wi-Fi connected idle": (0.100, None, "MFR Seeed wiki 100 mA (supply not stated)"),
+    "ESP32-S3 TX 802.11b 21 dBm": (None, 0.340, "DS ESP32-S3 v2.2 Tbl 5-7 340 mA peak"),
+    "XIAO overhead": (0.010, 0.020, "ASSUME"),
+    "OLED SSD1309 2.42in": (0.020, 0.060, "ASSUME - our module UNKNOWN (see M2b: Waveshare 2.42in 196 mA full-on, MFR)"),
+    "BME680 incl. heater": (0.001, 0.018, "DS BST-BME680-DS001"),
+    "pull-ups, button": (0.0005, 0.002, "CALC from CAD values"),
+}
+I3_TYP = 0.100 + 0.010 + 0.020 + 0.001 + 0.0005
+I3_PK = 0.340 + 0.020 + 0.060 + 0.018 + 0.002
+for k, (t, p, s) in i3.items():
+    print(f"  3V3 {k:32s} typ {'' if t is None else f'{t*1000:5.1f}':>5} mA  peak {'' if p is None else f'{p*1000:5.1f}':>5} mA  [{s}]")
+print(f"  3V3 total: typical {I3_TYP*1000:.0f} mA, peak {I3_PK*1000:.0f} mA")
+i5 = {
+    "PMS5003 active": (0.100, 0.100, "DS Plantower: <= 100 mA"),
+    "PMS5003 fan start extra": (0.0, 0.100, "ASSUME - in-rush UNKNOWN"),
+    "MiCS5524 heater": (0.035, 0.035, "MFR Adafruit 3199: 25-35 mA"),
+    "SK6812 (white, 3 ch)": (0.005, 0.037, "DS Opsco SK6812: 12 mA/ch + IC (ASSUME 1 mA)"),
+    "Buzzer AI-1223-TWT-5V": (0.0, 0.030, "MFR PUI page: <= 30 mA at 5 V"),
+    "SN74AHCT125": (0.0015, 0.003, "DS SCLS264: dICC 1.5 mA max per input at 3.4 V"),
+}
+for k, (t, p, s) in i5.items():
+    print(f"  5V  {k:32s} typ {t*1000:5.1f} mA  peak {p*1000:5.1f} mA  [{s}]")
+
+
+def xiao_in(i3a, v5, eta, vf_d1, vf_x):
+    vin = v5 - vf_d1 - vf_x
+    return 3.3 * i3a / (eta * vin), vin
+
+
+# D1 1N5817 (DS <= 0.45 V at 1 A); XIAO internal diode LMBR4010 0.6 V ASSUME worst
+ixt, _ = xiao_in(I3_TYP, VO_MIN, 0.88, 0.30, 0.60)
+ixp, _ = xiao_in(I3_PK, VO_MIN, 0.85, 0.45, 0.60)
+# M2b: OLED all pixels on. Waveshare 2.42in SSD1309 module wiki: ~196 mA full-on at 3.3 V (MFR, read by
+# MFR). Our generic module is unidentified: ASSUME similar until documented/measured.
+I3_PK_OLED = I3_PK - 0.060 + 0.196
+ixpo, _ = xiao_in(I3_PK_OLED, VO_MIN, 0.85, 0.45, 0.60)
+MODES = {
+    "M1 all on, continuous": ixt + 0.100 + 0.035 + 0.005 + 0.0015,
+    "M2 worst peak (TX + LED white + buzzer + PMS start)": ixp + 0.100 + 0.100 + 0.035 + 0.037 + 0.030 + 0.003,
+    "M2b M2 with OLED full-on (196 mA, MFR Waveshare)": ixpo + 0.100 + 0.100 + 0.035 + 0.037 + 0.030 + 0.003,
+    "M3 peak without fan start": ixp + 0.100 + 0.035 + 0.037 + 0.030 + 0.003,
+    "M4 duty-cycled low power (PMS sleep, Wi-Fi off)": 3.3 * 0.050 / (0.80 * 3.9) + 0.0002 + 0.035 + 0.001,
+}
+for k, v in MODES.items():
+    print(f"  {k:52s} {v*1000:6.0f} mA at 5V (CALC; eta of SGM6029 0.85-0.88 ASSUME)")
+
+# ---------------------------------------------------------------------------
+h("3. CAN U4 DELIVER M2 / M2b? (DS SLVSGI6D sec 8.3.4 Eq.2: IOUT = (1-D)(ILIM + dI/2))")
+M2 = MODES["M2 worst peak (TX + LED white + buzzer + PMS start)"]
+M2B = MODES["M2b M2 with OLED full-on (196 mA, MFR Waveshare)"]
+for vin in (3.0, 3.3, 3.6):
+    for eta in (0.85, 0.90):
+        d = 1 - vin * eta / VO_MAX
+        rows = []
+        for L in L_RANGE:
+            for f in FSW:
+                di = vin * d / (L * f)
+                rows.append((1 - d) * (ILIM_V[0] + di / 2))
+        lo, hi = min(rows), max(rows)
+        note = "" if vin == 3.6 else "  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)"
+        print(f"  VIN {vin:.1f} V eta {eta:.2f}: IOUT(LC) {lo:.2f}-{hi:.2f} A vs M2 {M2:.3f} A"
+              f" ({(lo/M2-1)*100:+.0f} % worst), M2b {M2B:.3f} A ({(lo/M2B-1)*100:+.0f} %){note}")
+print("  Battery low-voltage cut-off below 3.0 V (firmware shut-down / PCM) is required for these numbers;")
+print("  firmware is NOT a protection, it only keeps the device inside the analysed range.")
+
+# ---------------------------------------------------------------------------
+h("4. FAULT: FB-to-VIN connection opens (single fault, P1)")
+print("DS: TPS610333 FB must be tied to VIN. Behaviour with FB open: UNKNOWN (no internal pull documented).")
+print("Worst case assumed: regulation lost, output rises until OVP stops switching.")
+COUT_EFF = (15e-6, 40e-6)   # ASSUME: 10 uF 0805 + 4 x 22 uF 1206 X5R at ~6 V after DC bias; range for review
+for v_ovp in OVP:
+    for L in (L_RANGE[1],):
+        for c in COUT_EFF:
+            ipk = ILIM_V[2] + 3.0 * (1 - 3.0 / v_ovp) / (L_RANGE[0] * FSW[0])
+            e_ov = math.sqrt(v_ovp ** 2 + L * ipk ** 2 / c)
+            print(f"  OVP {v_ovp:.2f} V, C {c*1e6:.0f} uF, L {L*1e6:.1f} uH, IL peak {ipk:.2f} A ->"
+                  f" stored-energy overshoot to {e_ov:.2f} V (plus UNKNOWN comparator delay)")
+for c in COUT_EFF:
+    s = 1.3 / c / 1e6
+    print(f"  Per microsecond of OVP delay, with ~1.3 A into {c*1e6:.0f} uF: +{s:.3f} V/us (CALC);"
+          " delay is UNKNOWN")
+print("Result: 5V can reach >= 5.5 V and up to ~6.1 V + delay term. SK6812 abs max 5.5 V (DS Opsco),")
+print("PMS5003 5.5 V max (DS), AHCT125 7 V abs max (DS), XIAO 5V input: UNKNOWN abs max.")
+print("=> P1 (no single fault raises 5V above 5.5 V) is NOT MET by the v2.1 candidate. UNRESOLVED.")
+print("Compared with v1.4: same OVP ceiling, but no external divider (two resistor faults removed) and")
+print("the inductor current is bounded by a DS maximum (2.25 A valley) instead of no maximum (TPS61023).")
+
+h("4b. OPTION C2 (not in CAD): LTC4365 OV disconnect after U4")
+for c in (100e-6, 220e-6, 500e-6):
+    s = 1.3 / c / 1e6
+    t = 2.0 + 4.0
+    print(f"  C {c*1e6:.0f} uF: {s*1000:.1f} mV/us; 2 us tFAULT + 4 us gate off = {t:.0f} us -> rise {s*t*1000:.0f} mV")
+print("  LTC4365 tFAULT max is DS-specified at VIN=VOUT=12 V, not 5 V: response at 5 V UNKNOWN -> not proven.")
+
+# ---------------------------------------------------------------------------
+h("5. BATTERY CURRENT AND FUSE F1 (path: pack PCM -> #4755 BQ24074 -> OUT -> J2 -> F1 -> J3 -> BAT)")
+R_F1 = 0.0473        # DS Littelfuse 251 2 A cold resistance
+R_BQ = 0.050         # ASSUME: BQ24074 BAT-OUT FET (value not read in DS)
+R_JST = 0.020        # ASSUME: #4755 BATT JST
+R_W = 0.060          # ASSUME: wires, J2, J3 switch, traces
+R_PCM = 0.060        # ASSUME: pack PCM FETs (PCM data UNKNOWN)
+R_PATH = R_F1 + R_BQ + R_JST + R_W + R_PCM
+print(f"Path resistance (ex. cell): {R_PATH*1000:.0f} mOhm (mostly ASSUME)")
+
+
+def ibat(p_in, vcell, r):
+    d = vcell ** 2 - 4 * r * p_in
+    return float("nan") if d < 0 else (vcell - math.sqrt(d)) / (2 * r)
+
+
+for k, i in MODES.items():
+    for vc in (3.0, 3.7):
+        p = VO_MAX * i
+        a = ibat(p / 0.92, vc, R_PATH)
+        b = ibat(p / 0.85, vc, R_PATH)
+        print(f"  {k.split()[0]} cell {vc:.1f} V: {a:.2f}-{b:.2f} A (eta 0.85-0.92 ASSUME, DS curves typical)")
+i_m1 = ibat(VO_MAX * MODES["M1 all on, continuous"] / 0.85, 3.0, R_PATH)
+i_m2 = ibat(VO_MAX * M2 / 0.85, 3.0, R_PATH)
+i_m2b = ibat(VO_MAX * M2B / 0.85, 3.0, R_PATH)
+print(f"F1 2 A, 75 % rule -> 1.5 A continuous (temperature re-rating UNKNOWN): M1 {i_m1/1.5*100:.0f} %,"
+      f" M2 peak {i_m2/1.5*100:.0f} %, M2b peak {i_m2b/1.5*100:.0f} % (bursts; ms)")
+print(f"F1 dissipation M1: {i_m1**2*R_F1*1000:.0f} mW (cold R, CALC)")
+print("F1 opening on a short: DS 400 % (8 A) <= 30 ms; BQ24074 battery-path short protection acts first"
+      " (DS VO(SC2)/ISC with 250 us deglitch; trip current 2-6 A estimated, CALC) - coordination NOT proven")
+print("F1 does NOT protect: pack -> #4755 wiring and BQ24074 (outside board; PCM is the only protection there).")
+
+# ---------------------------------------------------------------------------
+h("6. WHY B2 (LP38692MP-5.0 after a 5.135-5.42 V boost) WAS DROPPED")
+for i in (0.25, 0.50, 0.65):
+    lin = 0.100 + (0.800 - 0.100) * (i - 0.1) / 0.9
+    r08 = 0.8 * i
+    r10 = 1.0 * i
+    print(f"  {i*1000:.0f} mA: dropout linear {lin:.3f} V, 0.8 ohm model {r08:.3f} V, 1 ohm model {r10:.3f} V ->"
+          f" 5V min {5.135-lin:.2f} / {5.135-r08:.2f} / {5.135-r10:.2f} V")
+print("  Accuracy +/-5 % needs VIN >= 6.0 V (DS) -> never true here; output when VIN < VOUT+1 V: UNKNOWN")
+
+# ---------------------------------------------------------------------------
+h("7. START-UP (switch J3 closes)")
+C_BAT = 100e-6 + 10e-6     # CAD: C2 100 uF + C9 10 uF on BAT
+R_SW = R_F1 + R_BQ + R_W   # board side of the BQ24074 (ASSUME values above)
+tau = R_SW * C_BAT
+i0 = 4.2 / R_SW
+print(f"BAT caps {C_BAT*1e6:.0f} uF via {R_SW*1000:.0f} mOhm: tau {tau*1e6:.0f} us, i0 <= {i0:.0f} A (ESR ignored),"
+      f" I2t {i0**2*tau/2:.4f} A2s vs F1 melting I2t 0.405 A2s")
+print("  RC only - cell/PCM/BQ24074 dynamics UNKNOWN; this is NOT a demonstration that start-up is safe.")
+print("  BQ24074 OUT short-detect deglitch 250 us (DS) > tau: on paper the in-rush is shorter than the deglitch.")
+print("U4: pre-charge while VOUT < VIN: 330 mA typ, max 0.8 or 1.1 A (DS internally inconsistent); soft start 0.86 ms typ")
+c5 = 100e-6 + 10e-6 + 4 * 22e-6
+print(f"5V caps nominal {c5*1e6:.0f} uF; charge to 5 V in soft start ~{c5*5/0.86e-3:.2f} A average (CALC, typ SS time)")
+
+# ---------------------------------------------------------------------------
+h("8. XIAO SUPPLY MARGIN AND BACK-FEED")
+R_HS, R_XL = 0.310, 0.10   # DS SGM6029 high-side max; XIAO inductor DCR ASSUME
+for i3a in (I3_TYP, I3_PK, I3_PK_OLED):
+    vf1 = 0.45 if i3a > 0.3 else 0.35
+    vin = VO_MIN - 0.02 - vf1 - 0.60
+    vo = vin - i3a * (R_HS + R_XL)
+    print(f"  I3V3 {i3a*1000:.0f} mA: SGM VIN {vin:.2f} V, 100 % duty out {vo:.2f} V -> margin to 3.3 V {vo-3.3:+.2f} V")
+print("  USB plugged: XIAO_5V from USB; D1 1N5817 blocks USB -> board 5V (reverse leakage DS <= 1 mA at 25 C).")
+print("  AHCT125 inputs driven from 3V3 while its VCC (5V) is off: Ioff not specified for SN74AHCT125 (UNKNOWN)")
+
+# ---------------------------------------------------------------------------
+h("9. CHARGER (#4755, BQ24074) - informational, module NOT modified")
+print(f"ISET 1k (1 A jumper): Ichg {797/1000:.2f}-{975/1000:.2f} A (DS KISET); 0.5 A option per Adafruit (MFR)")
+print("ILIM 1k: input limit 1.50-1.72 A (DS KILIM) - but 1k is below DS minimum RILIM 1.1k")
+print("TMR to GND: safety timers disabled (DS + MFR Eagle schematic)")
+print("TS to fixed 10k via THERM jumper: battery temperature NOT monitored (DS + MFR)")
+print("With a 10k NTC the hot threshold is ~47-55 C (CALC from DS VHOT) vs pack 45 C charge limit (MFR): mismatch")
+p = (5.0 - 0.35 - 4.4) * 1.3 + (4.4 - 3.0) * 0.975
+print(f"Worst dissipation, 1 A jumper, cell 3.0 V: ~{p:.2f} W (VOUT 4.4 V and SK34A 0.35 V ASSUME);"
+      " TJ(REG) 125 C thermal regulation (DS) limits it")
+print("\nEND - all values CALC/DS/ASSUME/UNKNOWN as labelled; nothing measured.")

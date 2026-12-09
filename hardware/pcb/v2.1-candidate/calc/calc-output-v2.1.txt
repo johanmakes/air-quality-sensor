@@ -1,0 +1,139 @@
+
+==============================================================================
+0. CORRECTIONS AGAINST THE v2.0 PROPOSAL SCRIPT (aqs_power_calc.py)
+==============================================================================
+  C-1 LP38692 accuracy: v2.0 used +/-5 % at VIN 5.135-5.42 V. DS gives that accuracy only for VIN >= VOUT + 1 V (6.0 V). With the proposed boost the LDO never meets that condition, so the 4.75-5.25 V output bound does not apply at all. (DS SNVS322)
+  C-2 LP38692 dropout: v2.0 interpolated linearly between 0.1 A and 1 A. That is not a conservative bound (no DS curve guarantees linearity). A resistive model through the 1 A max point (0.8 ohm) or a 1 ohm model gives 5V as low as 4.48-4.62 V at 0.65 A, below the PMS5003/AHCT125 4.5 V minimum at the 1 ohm point. Printed in section 6.
+  C-3 LP38692 fault bound: v2.0 claimed 5V <= 5.25 V when the boost runs to OVP. With VIN 5.5-6.0 V the VIN >= VOUT+1 V condition again fails, and the transient response is given only as plots. The bound is not guaranteed.
+  C-4 Start-up: v2.0 section 9 reused the v1.4 path resistance (with Q2/Q5) for the v2.0 path. Recomputed here for the v2.1 path (section 7).
+  C-5 Boost current limit: v2.0 never checked whether the boost can deliver the M2 peak. TPS610333 valley limit 1.55 A min is DS only at VIN 3.6 V; section 3 shows the margin and what is UNKNOWN.
+  C-6 Load budget: buzzer now uses the PUI product-page figure (MFR), M4 recomputed at 5.0 V; new mode M2b uses 196 mA OLED full-on (Waveshare 2.42in module, MFR) - the old 20-60 mA OLED ASSUME was likely far too low. PMS in-rush stays UNKNOWN.
+  C-7 v1.4 calc_v14.py / cutoff.py model the TL431 cut-off and the 715k/100k divider. Both are removed in v2.1, so those scripts no longer describe the candidate (kept unchanged in the v1.4 zip).
+
+==============================================================================
+1. TPS610333 (U4) FIXED 5 V BOOST - DS SLVSGI6D
+==============================================================================
+VOUT 4.93/5.0/5.07 V (DS; needs FB=VIN, MODE high = forced PWM, VIN < VOUT)
+CAD check: U4 pin 5 FB, pin 3 MODE, pin 2 EN, pins 1 VIN -> BAT; pin 4 PG -> GND
+OVP 5.5/5.75/6.0 V, response time UNKNOWN (DS gives none)
+Valley current limit (1.55, 1.85, 2.25) A at VIN 3.6 V only (DS); at VIN 3.0 V: UNKNOWN
+L1 1.0 uH +/-20 % -> 0.80-1.20 uH; DS effective L range 0.33-1.3 uH: inside
+Light load: PWM forced, so the 4.93-5.07 V bound applies at all loads (DS); light-load efficiency cost UNKNOWN (DS curves typical only)
+
+==============================================================================
+2. LOAD BUDGET (currents at the rail named)
+==============================================================================
+  3V3 ESP32-S3 Wi-Fi connected idle    typ 100.0 mA  peak       mA  [MFR Seeed wiki 100 mA (supply not stated)]
+  3V3 ESP32-S3 TX 802.11b 21 dBm       typ       mA  peak 340.0 mA  [DS ESP32-S3 v2.2 Tbl 5-7 340 mA peak]
+  3V3 XIAO overhead                    typ  10.0 mA  peak  20.0 mA  [ASSUME]
+  3V3 OLED SSD1309 2.42in              typ  20.0 mA  peak  60.0 mA  [ASSUME - our module UNKNOWN (see M2b: Waveshare 2.42in 196 mA full-on, MFR)]
+  3V3 BME680 incl. heater              typ   1.0 mA  peak  18.0 mA  [DS BST-BME680-DS001]
+  3V3 pull-ups, button                 typ   0.5 mA  peak   2.0 mA  [CALC from CAD values]
+  3V3 total: typical 132 mA, peak 440 mA
+  5V  PMS5003 active                   typ 100.0 mA  peak 100.0 mA  [DS Plantower: <= 100 mA]
+  5V  PMS5003 fan start extra          typ   0.0 mA  peak 100.0 mA  [ASSUME - in-rush UNKNOWN]
+  5V  MiCS5524 heater                  typ  35.0 mA  peak  35.0 mA  [MFR Adafruit 3199: 25-35 mA]
+  5V  SK6812 (white, 3 ch)             typ   5.0 mA  peak  37.0 mA  [DS Opsco SK6812: 12 mA/ch + IC (ASSUME 1 mA)]
+  5V  Buzzer AI-1223-TWT-5V            typ   0.0 mA  peak  30.0 mA  [MFR PUI page: <= 30 mA at 5 V]
+  5V  SN74AHCT125                      typ   1.5 mA  peak   3.0 mA  [DS SCLS264: dICC 1.5 mA max per input at 3.4 V]
+  M1 all on, continuous                                   264 mA at 5V (CALC; eta of SGM6029 0.85-0.88 ASSUME)
+  M2 worst peak (TX + LED white + buzzer + PMS start)     745 mA at 5V (CALC; eta of SGM6029 0.85-0.88 ASSUME)
+  M2b M2 with OLED full-on (196 mA, MFR Waveshare)        881 mA at 5V (CALC; eta of SGM6029 0.85-0.88 ASSUME)
+  M3 peak without fan start                               645 mA at 5V (CALC; eta of SGM6029 0.85-0.88 ASSUME)
+  M4 duty-cycled low power (PMS sleep, Wi-Fi off)          89 mA at 5V (CALC; eta of SGM6029 0.85-0.88 ASSUME)
+
+==============================================================================
+3. CAN U4 DELIVER M2 / M2b? (DS SLVSGI6D sec 8.3.4 Eq.2: IOUT = (1-D)(ILIM + dI/2))
+==============================================================================
+  VIN 3.0 V eta 0.85: IOUT(LC) 0.89-1.01 A vs M2 0.745 A (+20 % worst), M2b 0.881 A (+1 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
+  VIN 3.0 V eta 0.90: IOUT(LC) 0.94-1.06 A vs M2 0.745 A (+26 % worst), M2b 0.881 A (+6 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
+  VIN 3.3 V eta 0.85: IOUT(LC) 0.98-1.11 A vs M2 0.745 A (+31 % worst), M2b 0.881 A (+11 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
+  VIN 3.3 V eta 0.90: IOUT(LC) 1.03-1.16 A vs M2 0.745 A (+38 % worst), M2b 0.881 A (+17 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
+  VIN 3.6 V eta 0.85: IOUT(LC) 1.06-1.20 A vs M2 0.745 A (+43 % worst), M2b 0.881 A (+21 %)
+  VIN 3.6 V eta 0.90: IOUT(LC) 1.11-1.25 A vs M2 0.745 A (+49 % worst), M2b 0.881 A (+26 %)
+  Battery low-voltage cut-off below 3.0 V (firmware shut-down / PCM) is required for these numbers;
+  firmware is NOT a protection, it only keeps the device inside the analysed range.
+
+==============================================================================
+4. FAULT: FB-to-VIN connection opens (single fault, P1)
+==============================================================================
+DS: TPS610333 FB must be tied to VIN. Behaviour with FB open: UNKNOWN (no internal pull documented).
+Worst case assumed: regulation lost, output rises until OVP stops switching.
+  OVP 5.50 V, C 15 uF, L 1.2 uH, IL peak 3.10 A -> stored-energy overshoot to 5.57 V (plus UNKNOWN comparator delay)
+  OVP 5.50 V, C 40 uF, L 1.2 uH, IL peak 3.10 A -> stored-energy overshoot to 5.53 V (plus UNKNOWN comparator delay)
+  OVP 5.75 V, C 15 uF, L 1.2 uH, IL peak 3.15 A -> stored-energy overshoot to 5.82 V (plus UNKNOWN comparator delay)
+  OVP 5.75 V, C 40 uF, L 1.2 uH, IL peak 3.15 A -> stored-energy overshoot to 5.78 V (plus UNKNOWN comparator delay)
+  OVP 6.00 V, C 15 uF, L 1.2 uH, IL peak 3.19 A -> stored-energy overshoot to 6.07 V (plus UNKNOWN comparator delay)
+  OVP 6.00 V, C 40 uF, L 1.2 uH, IL peak 3.19 A -> stored-energy overshoot to 6.03 V (plus UNKNOWN comparator delay)
+  Per microsecond of OVP delay, with ~1.3 A into 15 uF: +0.087 V/us (CALC); delay is UNKNOWN
+  Per microsecond of OVP delay, with ~1.3 A into 40 uF: +0.033 V/us (CALC); delay is UNKNOWN
+Result: 5V can reach >= 5.5 V and up to ~6.1 V + delay term. SK6812 abs max 5.5 V (DS Opsco),
+PMS5003 5.5 V max (DS), AHCT125 7 V abs max (DS), XIAO 5V input: UNKNOWN abs max.
+=> P1 (no single fault raises 5V above 5.5 V) is NOT MET by the v2.1 candidate. UNRESOLVED.
+Compared with v1.4: same OVP ceiling, but no external divider (two resistor faults removed) and
+the inductor current is bounded by a DS maximum (2.25 A valley) instead of no maximum (TPS61023).
+
+==============================================================================
+4b. OPTION C2 (not in CAD): LTC4365 OV disconnect after U4
+==============================================================================
+  C 100 uF: 13.0 mV/us; 2 us tFAULT + 4 us gate off = 6 us -> rise 78 mV
+  C 220 uF: 5.9 mV/us; 2 us tFAULT + 4 us gate off = 6 us -> rise 35 mV
+  C 500 uF: 2.6 mV/us; 2 us tFAULT + 4 us gate off = 6 us -> rise 16 mV
+  LTC4365 tFAULT max is DS-specified at VIN=VOUT=12 V, not 5 V: response at 5 V UNKNOWN -> not proven.
+
+==============================================================================
+5. BATTERY CURRENT AND FUSE F1 (path: pack PCM -> #4755 BQ24074 -> OUT -> J2 -> F1 -> J3 -> BAT)
+==============================================================================
+Path resistance (ex. cell): 237 mOhm (mostly ASSUME)
+  M1 cell 3.0 V: 0.50-0.55 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M1 cell 3.7 V: 0.40-0.44 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M2 cell 3.0 V: 1.56-1.71 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M2 cell 3.7 V: 1.20-1.31 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M2b cell 3.0 V: 1.91-2.10 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M2b cell 3.7 V: 1.45-1.58 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M3 cell 3.0 V: 1.32-1.45 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M3 cell 3.7 V: 1.03-1.12 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M4 cell 3.0 V: 0.17-0.18 A (eta 0.85-0.92 ASSUME, DS curves typical)
+  M4 cell 3.7 V: 0.13-0.14 A (eta 0.85-0.92 ASSUME, DS curves typical)
+F1 2 A, 75 % rule -> 1.5 A continuous (temperature re-rating UNKNOWN): M1 37 %, M2 peak 114 %, M2b peak 140 % (bursts; ms)
+F1 dissipation M1: 14 mW (cold R, CALC)
+F1 opening on a short: DS 400 % (8 A) <= 30 ms; BQ24074 battery-path short protection acts first (DS VO(SC2)/ISC with 250 us deglitch; trip current 2-6 A estimated, CALC) - coordination NOT proven
+F1 does NOT protect: pack -> #4755 wiring and BQ24074 (outside board; PCM is the only protection there).
+
+==============================================================================
+6. WHY B2 (LP38692MP-5.0 after a 5.135-5.42 V boost) WAS DROPPED
+==============================================================================
+  250 mA: dropout linear 0.217 V, 0.8 ohm model 0.200 V, 1 ohm model 0.250 V -> 5V min 4.92 / 4.93 / 4.88 V
+  500 mA: dropout linear 0.411 V, 0.8 ohm model 0.400 V, 1 ohm model 0.500 V -> 5V min 4.72 / 4.73 / 4.63 V
+  650 mA: dropout linear 0.528 V, 0.8 ohm model 0.520 V, 1 ohm model 0.650 V -> 5V min 4.61 / 4.62 / 4.48 V
+  Accuracy +/-5 % needs VIN >= 6.0 V (DS) -> never true here; output when VIN < VOUT+1 V: UNKNOWN
+
+==============================================================================
+7. START-UP (switch J3 closes)
+==============================================================================
+BAT caps 110 uF via 157 mOhm: tau 17 us, i0 <= 27 A (ESR ignored), I2t 0.0062 A2s vs F1 melting I2t 0.405 A2s
+  RC only - cell/PCM/BQ24074 dynamics UNKNOWN; this is NOT a demonstration that start-up is safe.
+  BQ24074 OUT short-detect deglitch 250 us (DS) > tau: on paper the in-rush is shorter than the deglitch.
+U4: pre-charge while VOUT < VIN: 330 mA typ, max 0.8 or 1.1 A (DS internally inconsistent); soft start 0.86 ms typ
+5V caps nominal 198 uF; charge to 5 V in soft start ~1.15 A average (CALC, typ SS time)
+
+==============================================================================
+8. XIAO SUPPLY MARGIN AND BACK-FEED
+==============================================================================
+  I3V3 132 mA: SGM VIN 3.96 V, 100 % duty out 3.91 V -> margin to 3.3 V +0.61 V
+  I3V3 440 mA: SGM VIN 3.86 V, 100 % duty out 3.68 V -> margin to 3.3 V +0.38 V
+  I3V3 576 mA: SGM VIN 3.86 V, 100 % duty out 3.62 V -> margin to 3.3 V +0.32 V
+  USB plugged: XIAO_5V from USB; D1 1N5817 blocks USB -> board 5V (reverse leakage DS <= 1 mA at 25 C).
+  AHCT125 inputs driven from 3V3 while its VCC (5V) is off: Ioff not specified for SN74AHCT125 (UNKNOWN)
+
+==============================================================================
+9. CHARGER (#4755, BQ24074) - informational, module NOT modified
+==============================================================================
+ISET 1k (1 A jumper): Ichg 0.80-0.97 A (DS KISET); 0.5 A option per Adafruit (MFR)
+ILIM 1k: input limit 1.50-1.72 A (DS KILIM) - but 1k is below DS minimum RILIM 1.1k
+TMR to GND: safety timers disabled (DS + MFR Eagle schematic)
+TS to fixed 10k via THERM jumper: battery temperature NOT monitored (DS + MFR)
+With a 10k NTC the hot threshold is ~47-55 C (CALC from DS VHOT) vs pack 45 C charge limit (MFR): mismatch
+Worst dissipation, 1 A jumper, cell 3.0 V: ~1.69 W (VOUT 4.4 V and SK34A 0.35 V ASSUME); TJ(REG) 125 C thermal regulation (DS) limits it
+
+END - all values CALC/DS/ASSUME/UNKNOWN as labelled; nothing measured.

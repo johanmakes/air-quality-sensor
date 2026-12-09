@@ -68,7 +68,7 @@ This is a running log of every problem I found, why it happened and what I chang
 - **Fix:** v1.4 removed the TVS and the MT3608. Protection now comes from parts with datasheet guarantees.
 - **Lesson:** check a protection part's continuous power rating, not just its voltage. Don't stack protection onto a module that has none. Replace the module.
 
-## PCB v1.4 (current: TI boost chip, Adafruit charger and battery)
+## PCB v1.4 (TI boost chip, Adafruit charger and battery)
 
 v1.4 swapped the generic modules for parts with real datasheets: a TI TPS61023 boost on the board, the Adafruit #4755 charger and the Adafruit #2011 protected battery. The review still put it on **engineering hold**. Details are in [design-review-v1.4.md](design-review-v1.4.md).
 
@@ -87,6 +87,36 @@ v1.4 swapped the generic modules for parts with real datasheets: a TI TPS61023 b
 - **Problem:** the exact trip settings of the pack's protection chip aren't published, and the board has no defined way to recharge a pack whose protection has tripped.
 - **Fix (planned):** recover a tripped pack with a standalone charger, and have the firmware shut down at 3.3 V or above. Find or measure the real settings.
 
+## PCB v2.0 plan → v2.1 candidate (current, not approved)
+
+v2.1 is an engineering candidate, not a finished board. Details are in [hardware/pcb/v2.1-candidate](../hardware/pcb/v2.1-candidate/README.md).
+
+### The LDO plan (v2.0) didn't guarantee what I said it did
+- **Problem:** v2.0 put an LP38692 5.0 V regulator after a 5.3 V boost. The idea was that it would keep 5V at or below 5.25 V even if the boost failed.
+- **Why it happened:** the regulator's ±5 % accuracy only applies when its input is at least 1 V above its output, which means 6 V. My boost only gave it 5.1–5.4 V, so the guarantee never applied. I also estimated its voltage drop by drawing a straight line between two datasheet points. That isn't a bound, and a careful estimate drops 5V to 4.48 V, below what the dust sensor needs.
+- **Fix:** dropped the LDO. Used a fixed 5 V boost chip (TI TPS610333) whose output is guaranteed at 4.93–5.07 V and whose current limit has a maximum.
+- **Lesson:** read the test conditions printed next to every spec. A spec only counts if my circuit meets its conditions.
+
+### The plan never matched the CAD files
+- **Problem:** the v2.0 documents described a design that was never drawn. The KiCad files were still v1.4.
+- **Fix:** v2.1 changes are in the schematic and PCB, checked by DRC and by a script that compares the schematic with the PCB pin by pin.
+- **Lesson:** a design isn't changed until the design files are changed.
+
+### I guessed the screen's current
+- **Problem:** I assumed the OLED draws 20–60 mA. A comparable 2.42 in module is documented at about 196 mA with every pixel on. That pushes the worst-case peak to the limit of the boost chip, the battery (2 A) and the fuse when the battery is low.
+- **Fix (planned):** pick a screen module with a published current, and keep the lit area small.
+- **Lesson:** every load in a power budget needs a source. A guess should be labelled as a guess and checked first.
+
+### The schematic notes still described the old board
+- **Problem:** after the power changes, the schematic's text notes still said "leave the charger's battery socket empty". That is the opposite of the new design.
+- **Fix:** regenerated the notes and title block for v2.1.
+- **Lesson:** after a change, search every file (notes, silkscreen, BOM) for the old design's words.
+
+### Still not solved
+- If the boost chip's feedback pin loses its connection, 5V could reach about 6 V. Two parts are rated 5.5 V. No protection part guarantees a fast enough reaction at 5 V, so this stays open.
+- The charger module doesn't check battery temperature, and its safety timers are off.
+- I removed the board's reverse-battery protection. The battery is keyed and should stay inside the case, but that isn't a protection circuit.
+
 ## Case
 
 | Version | Problem | Why | Fix |
@@ -99,6 +129,6 @@ v1.4 swapped the generic modules for parts with real datasheets: a TI TPS61023 b
 
 ## Process problems
 
-- **ERC never run in KiCad 8/9.** The design was checked with KiCad 7 (DRC clean), but the electrical rules check needs a newer version. This is required before ordering.
+- **ERC never run in KiCad 8/9.** The design was checked with KiCad 7 (DRC clean), but the electrical rules check needs a newer version. v2.1 adds a reduced ERC script, which does not replace the real one. This is required before ordering.
 - **Some datasheet drawings were never checked by eye.** A few part footprints (Q2, Q3, Q5, SK6812, L1) still need a visual check against their drawings.
 - **Nothing is tested.** All numbers are calculations. The first real board must be checked by a qualified person before running on battery.

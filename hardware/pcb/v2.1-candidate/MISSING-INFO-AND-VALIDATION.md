@@ -1,0 +1,46 @@
+# MISSING INFORMATION AND REQUIRED PHYSICAL VALIDATION — AQS v2.1
+
+**ENGINEERING CANDIDATE — NOT APPROVED FOR MANUFACTURING OR POWER-UP**
+
+I don't have a teacher or engineer available to review this design. That does not change what is missing. It means these items stay open, and the risk of each one must be accepted knowingly by whoever decides to build, or the item must be closed by a design change that removes the dependency.
+
+## A. Missing information (desk work: can be closed without hardware)
+
+| ID | Item | Why it matters | How to close |
+|---|---|---|---|
+| M-1 | TPS610333 behaviour with the FB pin open | Decides whether F-1 drives 5V to OVP (P1b) | Ask TI (E2E forum); or add an independent OV disconnect (C2) so it no longer matters |
+| M-2 | TPS610333 valley current limit at VIN 3.0–4.2 V | M2/M2b headroom (+1–20 %) rests on it | TI E2E; or raise the low-battery cut-off; or cut the peak load |
+| M-3 | SK6812 Opsco B/1 corner mapping, independently re-read from the drawing | A wrong corner swaps GND and VDD | A second person reads the drawing image and compares it with `aqs.pretty/LED_SK6812_OPSCO_B1_PLCC4_5.0x5.0mm.kicad_mod` |
+| M-4 | TI Fig 9-12 (TPS61033 layout example), compared with `boost_layout.py` (L-1) | Layout quality of the hot loop | View the figure; compare |
+| M-5 | TI DRL (SOT-583-8) land drawing vs KiCad `SOT-583-8` (L-2) | Footprint fit | Compare the pad table in the DS mechanical section |
+| M-6 | Littelfuse 251 interrupting rating, pulse-cycling and temperature derating; alternatives (2.5 A, 3 A, PTC) | F1 rating vs M2b bursts (140 % of the derated rating) | Littelfuse DS and app notes |
+| M-7 | Pack PCM (R5402N101KD code-101) thresholds and delays; SME8205 DS | Battery-side protection boundary B1 | Ricoh R5402N DS code table; or choose a pack with a published protection spec |
+| M-8 | OLED module identity and current | M2b raises the 5V peak to 881 mA | Buy a documented module (e.g. one with a published current spec), or limit the pixels lit |
+| M-9 | SN74AHCT125 Ioff / unpowered input behaviour | Back-powering via USB-only operation (P9) | TI DS has no Ioff row → select an Ioff-rated buffer and qualify it |
+| M-10 | LTC4365 response at VIN about 5 V | Needed if C2 is added | ADI support / DS curves |
+| M-11 | Real KiCad ERC (KiCad 8/9) | ERC-lite is a subset | Open the project in KiCad 8 or 9 and run ERC |
+| M-12 | JLC DFM check and assembly preview (U4 pin 1, LED1 mark, rotations) | Assembly errors | Upload to JLC **for preview only**; do not order |
+| M-13 | LCSC stock for U4, L1, LED1 | Availability | Re-check at order time |
+| M-14 | BQ24074 BAT-FET resistance; #4755 OUT capacitance | Path resistance and start-up | BQ24074 DS; Adafruit schematic |
+| M-15 | MiCS5524 breakout supply limit | P1b list incomplete | Adafruit schematic |
+
+## B. Physical validation that a design like this needs
+
+These are **not instructions to do them now**. They are the measurements a qualified person would make on a reviewed prototype, with a current-limited bench supply in place of the battery and with no fault injection.
+
+| ID | What | Why |
+|---|---|---|
+| V-1 | Visual and continuity check of the bare board against the schematic (no power) | Fabrication errors |
+| V-2 | After assembly, with no power: resistance BAT–GND and 5V–GND; inspect U4 pins 3, 5 and LED1 orientation under magnification | Solder bridges, orientation |
+| V-3 | First power from a current-limited bench supply at 3.7 V into BAT (TP1/TP3), with no pack and no modules fitted | 5V level and stability with no loads at risk |
+| V-4 | 5V at TP2 with the modules fitted, at M1 and at a firmware-generated M2/M2b, with the bench supply at 3.0 V | P2 and U4 headroom (M-2) |
+| V-5 | 5V ripple and load-step overshoot with an oscilloscope | Transient behaviour (DS: plots only) |
+| V-6 | U4, L1 and F1 temperature at M1 for 30 min | Thermal estimates |
+| V-7 | Only after V-1 to V-6: battery operation under supervision, in a fire-safe place, never unattended while charging | Battery side |
+
+**Never:**
+- open or modify the pack;
+- bypass its PCM;
+- short anything on purpose;
+- test over-voltage by forcing a fault;
+- charge unattended.
