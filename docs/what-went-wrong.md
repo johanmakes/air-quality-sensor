@@ -174,6 +174,13 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Still open:** nobody publishes a current rating for the XIAO's USB-C connector; the load switch has no current limit, so the fuse choice matters more; the surge diode I picked clamps above what the parts can take, so it is only an energy absorber, not over-voltage protection; and a thin 1 m cable still drops the 5 V below 4.5 V. Dimming the LED in software barely helps (about 0.04 V).
 - **Lesson:** check the module's real schematic before designing around a pin, and don't count a part as "protection" unless its clamp is below what it protects.
 
+### USB power plan, rev 5 (Dec 9)
+- **Problem:** my checklist for a "good" power bank asks for things no power bank maker publishes: voltage tolerance, overshoot, and the current and voltage at which its protection trips.
+- **Why:** consumer power banks are sold on capacity and port wattage. Their spec sheets just say "over-voltage protection: yes" with no numbers.
+- **Also found:** with a 1 m, 24 AWG cable, my 5 V rail can drop below 4.5 V if the source only gives the USB minimum (4.75 V). Plugging in a cable can also make the voltage ring well above 6 V in my model. The surge diode and the soft-start switch don't stop either problem, and a fuse is far too slow to protect the switch.
+- **Fix (proposal only):** I wrote down three options: keep the bank and add a protection chip on my board, use a wall adapter that has a real datasheet, or accept the risk. I haven't chosen yet.
+- **Lesson:** before relying on a bought product for safety, check whether its maker actually publishes the numbers you need.
+
 ## Case
 
 | Version | Problem | Why | Fix |

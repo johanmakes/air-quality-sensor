@@ -1,0 +1,52 @@
+== X3: 1 m 24 AWG (VBUS+GND = 2 m), no requirement relaxed
+contacts/copper ASSUME (no DS): bank USB-A pair, XIAO USB-C pair + VBUS copper, header+socket pair, board traces
+ bank 4.75 contacts best  fuse 0251002 2 A     : pin14 713 mA, VBUS 4.594, board 5V 4.550 V PASS (margin +50 mV)
+ bank 4.75 contacts best  fuse 0251001 1 A     : pin14 713 mA, VBUS 4.594, board 5V 4.525 V PASS (margin +25 mV)
+ bank 4.75 contacts best  fuse 0251.750 0.75 A : pin14 713 mA, VBUS 4.594, board 5V 4.511 V PASS (margin +11 mV)
+ bank 4.75 contacts mid   fuse 0251002 2 A     : pin14 716 mA, VBUS 4.565, board 5V 4.514 V PASS (margin +14 mV)
+ bank 4.75 contacts mid   fuse 0251001 1 A     : pin14 716 mA, VBUS 4.565, board 5V 4.490 V FAIL (margin -10 mV)
+ bank 4.75 contacts mid   fuse 0251.750 0.75 A : pin14 716 mA, VBUS 4.565, board 5V 4.475 V FAIL (margin -25 mV)
+ bank 4.75 contacts worst fuse 0251002 2 A     : pin14 721 mA, VBUS 4.520, board 5V 4.464 V FAIL (margin -36 mV)
+ bank 4.75 contacts worst fuse 0251001 1 A     : pin14 721 mA, VBUS 4.520, board 5V 4.439 V FAIL (margin -61 mV)
+ bank 4.75 contacts worst fuse 0251.750 0.75 A : pin14 721 mA, VBUS 4.520, board 5V 4.425 V FAIL (margin -75 mV)
+ bank 5.00 contacts best  fuse 0251002 2 A     : pin14 689 mA, VBUS 4.850, board 5V 4.805 V PASS (margin +305 mV)
+ bank 5.00 contacts best  fuse 0251001 1 A     : pin14 689 mA, VBUS 4.850, board 5V 4.780 V PASS (margin +280 mV)
+ bank 5.00 contacts best  fuse 0251.750 0.75 A : pin14 689 mA, VBUS 4.850, board 5V 4.766 V PASS (margin +266 mV)
+ bank 5.00 contacts mid   fuse 0251002 2 A     : pin14 691 mA, VBUS 4.821, board 5V 4.771 V PASS (margin +271 mV)
+ bank 5.00 contacts mid   fuse 0251001 1 A     : pin14 691 mA, VBUS 4.821, board 5V 4.746 V PASS (margin +246 mV)
+ bank 5.00 contacts mid   fuse 0251.750 0.75 A : pin14 691 mA, VBUS 4.821, board 5V 4.732 V PASS (margin +232 mV)
+ bank 5.00 contacts worst fuse 0251002 2 A     : pin14 695 mA, VBUS 4.779, board 5V 4.722 V PASS (margin +222 mV)
+ bank 5.00 contacts worst fuse 0251001 1 A     : pin14 695 mA, VBUS 4.779, board 5V 4.697 V PASS (margin +197 mV)
+ bank 5.00 contacts worst fuse 0251.750 0.75 A : pin14 695 mA, VBUS 4.779, board 5V 4.683 V PASS (margin +183 mV)
+
+== X6: hot-plug ringing, 2nd-order step model (CALC; L and XIAO C are ASSUME)
+ L 0.5 uH C 2 uF R 0.28 ohm: zeta 0.28, overshoot 40 % -> peak 7.36 V from a 5.25 V bank; snubber for zeta~0.7 needs R ~0.50 ohm and C >= 8 uF (total ahead of switch would exceed 10 uF: no)
+ L 0.5 uH C 5 uF R 0.28 ohm: zeta 0.44, overshoot 21 % -> peak 6.38 V from a 5.25 V bank; snubber for zeta~0.7 needs R ~0.32 ohm and C >= 20 uF (total ahead of switch would exceed 10 uF: YES)
+ L 1.0 uH C 2 uF R 0.28 ohm: zeta 0.20, overshoot 53 % -> peak 8.04 V from a 5.25 V bank; snubber for zeta~0.7 needs R ~0.71 ohm and C >= 8 uF (total ahead of switch would exceed 10 uF: no)
+ L 1.0 uH C 5 uF R 0.28 ohm: zeta 0.31, overshoot 36 % -> peak 7.13 V from a 5.25 V bank; snubber for zeta~0.7 needs R ~0.45 ohm and C >= 20 uF (total ahead of switch would exceed 10 uF: YES)
+ L 2.0 uH C 2 uF R 0.28 ohm: zeta 0.14, overshoot 64 % -> peak 8.63 V from a 5.25 V bank; snubber for zeta~0.7 needs R ~1.00 ohm and C >= 8 uF (total ahead of switch would exceed 10 uF: no)
+ L 2.0 uH C 5 uF R 0.28 ohm: zeta 0.22, overshoot 49 % -> peak 7.83 V from a 5.25 V bank; snubber for zeta~0.7 needs R ~0.63 ohm and C >= 20 uF (total ahead of switch would exceed 10 uF: YES)
+Lossless bound: 2 x 5.25 = 10.5 V. XIAO VUSB abs 6.0 V (Seeed DS), TPS22918 VIN abs 6 V (DS).
+
+== X6: TPS22918 start-up, CT 2200 pF, bulk 100 uF
+ CT x0.95, SR x0.7: tR 4.13 ms, C 80 uF -> inrush 97 mA + load current during ramp (<= 305 mA)
+ CT x0.95, SR x0.7: tR 4.13 ms, C 120 uF -> inrush 145 mA + load current during ramp (<= 305 mA)
+ CT x0.95, SR x1.3: tR 7.67 ms, C 80 uF -> inrush 52 mA + load current during ramp (<= 305 mA)
+ CT x0.95, SR x1.3: tR 7.67 ms, C 120 uF -> inrush 78 mA + load current during ramp (<= 305 mA)
+ CT x1.05, SR x0.7: tR 4.55 ms, C 80 uF -> inrush 88 mA + load current during ramp (<= 305 mA)
+ CT x1.05, SR x0.7: tR 4.55 ms, C 120 uF -> inrush 132 mA + load current during ramp (<= 305 mA)
+ CT x1.05, SR x1.3: tR 8.45 ms, C 80 uF -> inrush 47 mA + load current during ramp (<= 305 mA)
+ CT x1.05, SR x1.3: tR 8.45 ms, C 120 uF -> inrush 71 mA + load current during ramp (<= 305 mA)
+
+== X11: fuse vs bank OCP vs TPS22918 (DS IMAX 2 A at 70 C; IPLS 2.5 A <300 us 2 %)
+ 0251001 1 A melting I2t 0.256 A2s (MFR nominal): at 2 A pre-arc ~64 ms (adiabatic estimate; real time longer at low overload)
+ 0251001 1 A melting I2t 0.256 A2s (MFR nominal): at 3 A pre-arc ~28 ms (adiabatic estimate; real time longer at low overload)
+ 0251001 1 A melting I2t 0.256 A2s (MFR nominal): at 5 A pre-arc ~10 ms (adiabatic estimate; real time longer at low overload)
+ 0251002 2 A melting I2t 0.405 A2s (MFR nominal): at 2 A pre-arc ~101 ms (adiabatic estimate; real time longer at low overload)
+ 0251002 2 A melting I2t 0.405 A2s (MFR nominal): at 3 A pre-arc ~45 ms (adiabatic estimate; real time longer at low overload)
+ 0251002 2 A melting I2t 0.405 A2s (MFR nominal): at 5 A pre-arc ~16 ms (adiabatic estimate; real time longer at low overload)
+ TPS22918 IPLS window is 0.3 ms -> no Pico fuse protects it above 2.5 A. Needs bank OCP <= 2 A (documented) or a current-limited switch.
+
+== X3: bank minimum needed, worst contacts, 1 m 24 AWG
+ fuse 0251002 2 A: bank must stay >= 4.785 V at ~0.72 A
+ fuse 0251001 1 A: bank must stay >= 4.809 V at ~0.72 A
