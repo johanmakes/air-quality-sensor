@@ -1,0 +1,10 @@
+connector contacts round trip ASSUME (connector DS not read); cable = 2 conductors x length (CALC from AWG table, gauge ASSUME); protection: fuse DS / PTC ASSUME; traces ASSUME
+bank 4.75 V | low      R_total 0.131 ohm (cable 20 AWG 0.5 m = 0.033) -> M2 758 mA, board 5V 4.65 V, XIAO regulator input 3.60 V
+bank 4.75 V | nominal  R_total 0.358 ohm (cable 24 AWG 1.0 m = 0.168) -> M2 782 mA, board 5V 4.47 V, XIAO regulator input 3.42 V
+bank 4.75 V | high     R_total 0.836 ohm (cable 28 AWG 1.0 m = 0.426) -> M2 851 mA, board 5V 4.04 V, XIAO regulator input 2.99 V
+bank 5.00 V | low      R_total 0.131 ohm (cable 20 AWG 0.5 m = 0.033) -> M2 728 mA, board 5V 4.90 V, XIAO regulator input 3.85 V
+bank 5.00 V | nominal  R_total 0.358 ohm (cable 24 AWG 1.0 m = 0.168) -> M2 748 mA, board 5V 4.73 V, XIAO regulator input 3.68 V
+bank 5.00 V | high     R_total 0.836 ohm (cable 28 AWG 1.0 m = 0.426) -> M2 802 mA, board 5V 4.33 V, XIAO regulator input 3.28 V
+bank 4.75 V: R_total must be <= 0.321 ohm for board 5V >= 4.50 V at M2 (778 mA) [preliminary CALC target]
+bank 4.90 V: R_total must be <= 0.514 ohm for board 5V >= 4.50 V at M2 (778 mA) [preliminary CALC target]
+bank 5.00 V: R_total must be <= 0.643 ohm for board 5V >= 4.50 V at M2 (778 mA) [preliminary CALC target]

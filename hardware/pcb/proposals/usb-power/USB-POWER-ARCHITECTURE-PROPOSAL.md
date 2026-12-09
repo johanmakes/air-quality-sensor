@@ -1,142 +1,153 @@
-# USB power-bank architecture — proposal (9 Dec 2026)
+# USB power-bank architecture — proposal, rev 2 (9 Dec 2026)
 
-**PROPOSAL ONLY — NOT A DESIGN. NOT APPROVED FOR MANUFACTURE, CHARGING OR POWER-UP.**
+**PROPOSAL ONLY — NOT A DESIGN. NOT READY FOR CAD. NOT APPROVED FOR MANUFACTURE, CHARGING OR POWER-UP.**
 
-I chose direction 0: a portable, store-bought USB power bank. This note defines what a future board would need. **No CAD, BOM, firmware or case file was changed. v1.4 and the v2.1 candidate are unchanged. Nothing is ordered. Nothing here is validated.** Labels: DS / MFR / CAD / CALC / ASSUME / UNKNOWN. No prices or stock were checked.
+I chose direction 0: a portable, store-bought USB power bank. No CAD, BOM, firmware or case file was changed. v1.4 and the v2.1 candidate are unchanged, and **v2.1's battery/charger/boost files are kept as historical evidence**. Nothing is ordered or validated. Labels: DS / MFR / CAD / CALC / ASSUME / UNKNOWN. No prices or stock checked.
 
-## 1. Architecture
+**Rev 2 changes:** (a) bank over-voltage is an **external-product dependency to verify for the specific bank**, not assumed impossible; board-level OVP stays an **open decision** until the input fault requirements are defined (§3). (b) ESD and a fuse/PTC **do not replace OVP**. (c) Every resistance target is a **preliminary CALC target**, not a validated limit (§4). (d) v2.1 files kept. New: XIAO power path from Seeed's datasheet (§1), P9 re-analysed with primary DS (§2), input fault model (§3), resistance budget (§4), minimum voltages (§5), revised diagram and blockers (§7–8).
 
-```
- [Certified USB power bank]          (bank's own cell, charger, protection: bank MFR)
-          │ USB cable (A-to-C or C-to-C), strain-relieved at the case
-          ▼
- ┌──────────── our board ─────────────────────────────────────────────────┐
- │ J_USB  USB-C receptacle (power-only sink)                              │
- │   CC1, CC2 ── 5.1 kΩ ── GND  (Rd, so a C-to-C source turns on 5 V)    │
- │   VBUS ── ESD/TVS ── fuse or PTC ── bulk C ── board 5V                 │
- │                                              │                          │
- │      ┌───────────────┬──────────────┬────────┼──────────┬───────────┐  │
- │   PMS5003        MiCS5524        SK6812   buzzer    AHCT125 (VCC)     │
- │                                              │                          │
- │                         D1 (Schottky, or a lower-drop ideal diode)      │
- │                                              ▼                          │
- │                           XIAO 5V pin ── (XIAO diode, ASSUME) ── SGM6029 ── 3V3 │
- │                                              ▲            (ESP32-S3, #938 OLED, BME680) │
- │                           XIAO USB-C (programming only; its VBUS is blocked from   │
- │                           board 5V by D1)                                          │
- └────────────────────────────────────────────────────────────────────────┘
-```
+## 1. XIAO ESP32-S3 power path (Seeed primary document)
 
-**Decision in this note: 5 V enters through a dedicated USB-C on our board, not through the XIAO's USB-C.** Reasons:
-- The board's 5 V loads (≈ 0.3 A typical, ≈ 0.8 A peak, CALC §4) would otherwise flow out of the XIAO's 5V pin through the XIAO's own connector and traces. Their current rating is not published (UNKNOWN).
-- Our own input can carry the ESD, fuse/PTC and bulk capacitance we choose and document.
-- The XIAO's USB-C stays free for programming, and D1 keeps the laptop's VBUS and the bank apart.
+Source: **Seeed Studio XIAO ESP32-S3 Series Datasheet, Version 1.0, 2026/11/03** (files.seeedstudio.com, "…Datasheet-26.11.3.pdf"). The schematic PDF download was refused by this environment's proxy, so the schematic itself was **not** read.
 
-**XIAO 5V pin (MFR + ASSUME).** Seeed's expansion-board guidance (Seeed blog, 24 Nov 2025, "Using a Schottky Diode to Prevent Power Backfeeding"; Seeed forum thread 273498 quoting the wiki) is to feed an external 5 V into the XIAO 5V pin through a Schottky diode, anode at the external supply and cathode at the 5V pin, so the USB VBUS does not back-feed the external supply. That implies the 5V pin is tied to the XIAO's USB VBUS (**ASSUME**: not stated directly in the pages read; the Seeed schematic should be re-read before CAD). Our v2.1 already does this with D1 (1N5817). The v2.1 calc also assumes a 0.6 V XIAO-internal diode before the SGM6029 (ASSUME); this matters for low-voltage headroom (§4).
+| Question | What the datasheet says | Label |
+|---|---|---|
+| 5V pin function | Table 3-1 (§3.2): "5V Power Input / Output. Outputs 5V when the board is powered via USB"; it can serve as a 5 V input **when USB is disconnected** | MFR |
+| Where the 5V pin sits | The header pin "mirrors the USB 5V rail". The USB path is VBUS → Schottky **LMBR4010BST5G** → SGM6029 input (and charger). Whether the 5V pin is **before or after** that Schottky is **not stated explicitly**. The "mirrors the USB 5V rail" wording and the reason given for the external diode (below) point to the VBUS side, but this is **not** taken as fact | MFR text; position **UNKNOWN** (schematic needed) |
+| External 5 V on the pin | §4.3.1: "Connect the external supply through a series Schottky diode (anode to the supply, cathode to the 5V pin)", stated purpose: prevent back-feeding the USB host. Supported "when USB is disconnected"; **no statement** for external 5 V while USB is connected | MFR |
+| Abs max | Table 6-1: VUSB −0.3 / +6.0 V "via Type-C port"; GPIO −0.3 / +3.6 V, "not 5V-tolerant". **No 5V-pin abs max row** was found in the text read | MFR / UNKNOWN |
+| Regulator | Table 4-4: **SGM6029CYG/TR**, VIN 1.95–5.5 V, 1000 mA (SGM6029C, VIN ≥ 2.3 V). This **resolves the earlier 0.6 A/1 A variant question as 1 A** (MFR) | MFR |
+| 3V3 capability | Table 4-2: 1000 mA on USB, 650 mA on battery, including board current | MFR |
+| LMBR4010BST5G | LCSC listing: Vf 600 mV (test current not given), 40 V, 1 A, Ir 30 µA | MFR (distributor); conditions UNKNOWN |
 
-**P9 back-powering (AHCT125 has no Ioff: DS SCLS264, UNKNOWN behaviour unpowered).** The case remains: XIAO powered from its own USB (programming) while the bank is unplugged, so board 5V is off and 3V3 GPIOs drive the unpowered AHCT125 inputs. Options for the future CAD (none chosen):
-- (a) Replace the AHCT125 with a level shifter or buffer whose DS specifies **Ioff** (partial-power-down) and that accepts 3.3 V inputs with 5 V outputs. Part UNKNOWN; must be read from a DS.
-- (b) Power the buffer so it is always powered whenever the XIAO is (e.g., from the XIAO side), checking the output levels against the SK6812/buzzer limits.
-- (c) Procedure "plug the bank in when programming" is **not** protection.
-P9 stays **OPEN**.
+**Back-feed into a PC when the XIAO's own USB-C is also plugged in (CALC + ASSUME).** Our D1 (anode at board 5V, cathode at the 5V pin) blocks current from the 5V pin into board 5V. It does **not** block current from board 5V into the 5V pin. If the 5V pin is on the host's VBUS (not confirmed), D1 conducts whenever board 5V > host VBUS + Vf(D1). Both can lie anywhere in 4.75–5.5 V (§3), and a Schottky's Vf at small current is a few hundred mV or less (1N5817 DS curve; not re-read), so **the bank could back-feed the PC**. Seeed only supports the external input "when USB is disconnected". Options (none chosen): (i) a power-path/priority-mux part that disconnects board 5V from the 5V pin when the XIAO's VBUS is present (part UNKNOWN, must be read); (ii) a rule to unplug the bank before programming — a **procedure, not protection**; (iii) confirm from the schematic that the pin is after the LMBR4010 (then this case changes). **Blocker X1.**
 
-## 2. Bank requirements (what the bank's own documents must show)
+## 2. P9: back-powering of the 5 V domain (primary DS)
 
-| # | Requirement | Why | Evidence that would show it |
+**When can 3V3 be up while board 5V is down?** In this architecture the XIAO and every 5 V part share one input (bank → board 5V → D1 → XIAO). They rise and fall together; during the input ramp the 5 V parts are under-voltage, not back-powered. **The only remaining case is the XIAO powered from its own USB-C (programming) with the bank unplugged** (CAD + ASSUME).
+
+Paths from the 3V3 domain into the unpowered 5 V domain (CAD, `scripts/design.py`):
+
+| Path | Part | What the DS says with VCC = 0 | Bound |
 |---|---|---|---|
-| B1 | 5 V output stays ≥ the value needed at the board (see §4: ≥ about 4.9 V at 0.8 A if the cable is 0.45 Ω; lower is fine with a shorter, thicker cable) and ≤ 5.25 V | PMS5003 4.5–5.5 V (MFR), AHCT125 4.5–5.5 V (DS), SK6812 3.7–5.5 V (DS; owner's figures, 3.7 V min not re-read here), XIAO SGM6029 VIN 5.5 V rec / 6 V abs (DS per earlier notes; re-read) | Bank MFR spec "5 V ± x %" at rated current; or a published load-regulation figure. **Usually not published (UNKNOWN)** |
-| B2 | Port rating ≥ 1 A continuous (M2 ≈ 0.72–0.79 A at 5 V, CALC) | Peak load | Bank label/MFR spec (e.g., "5 V ⎓ 2 A") |
-| B3 | **No low-current auto-shutoff** at M1 ≈ 0.27 A or any low-power mode (v2.1 M4 ≈ 89 mA), or a documented "always-on / low-current" mode | Many banks switch off below a threshold (value per product UNKNOWN) | Bank manual stating a low-current / trickle / always-on mode and its time limit (some modes time out: UNKNOWN) |
-| B4 | Pass-through: may it power the board while it is itself charging? | Wall-plugged use | Bank manual. Not required; note only |
-| B5 | Safety certification and documentation from a known brand | P6 and over-voltage move to the bank | Marks and a user manual; no AI review can confirm these |
-| B6 | Capacity for the runtime wanted (§4) | Runtime | Bank label (mAh at 3.7 V, and ideally Wh or "rated capacity at 5 V") |
+| GPIO → U2 inputs (LED_DIN, MICS_HEAT_OFF) | **SN74AHCT125**, TI **SCLS264R** (Feb 2024) | II = ±1 µA max (±0.1 µA at 25 °C) with **VI = 5.5 V or GND, VCC = 0 V to 5.5 V**, §5.4. VI abs max −0.5 to 7 V (independent of VCC). **No Ioff row**; outputs: VO abs max VCC + 0.5 V, IOK ±20 mA | Input current ≤ 1 µA per input **at the test conditions** (DS). Our VI is 3.3 V, between the test points: ASSUME similar. Outputs drive only unpowered loads here |
+| GPIO43 → R11 1 kΩ → PMS5003 RX; GPIO7 → R12 1 kΩ → PMS5003 SET | PMS5003 | Input structure and unpowered behaviour **not published** (UNKNOWN) | ≤ (3.3 − 0) / 1 kΩ = 3.3 mA per pin if fully clamped (CALC upper bound) |
+| GPIO8 → R9 → Q1 base (buzzer) | PN2222A | B–E junction to GND | No path to 5V |
+| MiCS5524 breakout output → GPIO1 | breakout | XIAO GPIO is the input; no drive into 5 V | — |
 
-## 3. USB input on our board (requirements, no parts chosen)
+So the earlier "AHCT125 has no Ioff → back-powering" concern is **narrower than written**: the DS bounds the AHCT125 **input** current at VCC = 0 V (≤ 1 µA at its test voltages). What is **not** specified is Ioff/output behaviour, and the PMS5003 inputs are unknown. P9 stays **OPEN**, now mainly for the PMS5003 lines and the AHCT125 at VI = 3.3 V.
 
-| Item | Requirement | Notes / open |
-|---|---|---|
-| Connector | USB-C receptacle, through-hole or with mechanical posts for retention; footprint from the MFR drawing | Wall mount: the cable will be pulled. Strain relief in the case (clamp or channel) is **required**. Connector part UNKNOWN |
-| CC | 5.1 kΩ to GND on CC1 and CC2 (Rd), each on its own resistor | Needed for a C-to-C cable to get 5 V; harmless with A-to-C. No PD negotiation, so a PD bank stays at 5 V (USB Type-C spec behaviour: ASSUME, spec not re-read) |
-| ESD | TVS/ESD diode on VBUS (and CC) rated for the USB 5 V line | Part UNKNOWN; standoff above 5.25 V, clamp below the lowest 5 V-load abs max is **not achievable for a fault source** — ESD only |
-| Over-current | Fuse or PTC after the ESD part | Its hold current ≥ M2 peak, its resistance counts in the drop (§4), trip vs connector/trace rating. F1 (0251002) could be re-used only after a new coordination calc. UNKNOWN |
-| Reverse polarity | Not needed for a keyed USB connector with a compliant cable (ASSUME) | A damaged or non-compliant cable is outside this |
-| Bulk capacitance and plug-in transient | Bulk C on board 5V for the PMS fan start and Wi-Fi bursts; USB limits the capacitance a device may present at attach (spec value not re-read: ASSUME about 10 µF) | Hot-plug ringing with ceramic caps and a long cable can overshoot (no data: UNKNOWN). Needs a small series element or a soft-start load switch, decided at CAD with evidence |
-| Over-voltage | The bank becomes the 5 V source. **Its fault behaviour is UNKNOWN.** Our board has no regulator of its own on 5 V | Optional: an OVP load switch at the input. Same timing-evidence problem as P1b (typical-only timing). A requirement must be written before CAD: either "bank fault is out of scope (certified product)" or an input OVP with a guaranteed response |
-| D1 | Keep a Schottky, or use a lower-drop ideal diode/load switch | §4 shows the XIAO input headroom is tight |
+Alternatives with Ioff, from primary DS (comparison only):
 
-5 V part limits on board 5V: PMS5003 4.5–5.5 V (MFR manual V2.3); SK6812 3.7–5.5 V (owner's figure; Opsco DS abs max 5.5 V per earlier notes); SN74AHCT125 VCC 4.5–5.5 V, abs 7 V (DS); buzzer AI-1223-TWT-5V (MFR, rated 5 V; range not read); MiCS5524 breakout supply limit UNKNOWN (M-15); XIAO via D1 → SGM6029 (VIN max per DS, re-read before CAD).
-
-## 4. Power budget with the #938 OLED (CALC; script `calc/usb_power_calc.py`, output beside it)
-
-Inputs: the v2.1 load list (POWER-BUDGET.md) with the 2.42 in OLED replaced by the Adafruit #938: 25 mA typical (MFR "~25 mA in practice"), 40 mA peak (MFR "~40 mA on average" — **not a maximum; full-on UNKNOWN**, ASSUME 40 mA). SGM6029 efficiency 0.85–0.88 (ASSUME). D1 0.30–0.45 V (DS). XIAO diode 0.6 V (ASSUME).
-
-| Mode | 3V3 | 5 V current at 5.00 V | Worst 5 V current | Board 5V worst case |
+| Part | Doc | Ioff / power-off | Supply | Fit |
 |---|---|---|---|---|
-| M1 all on | 136 mA | **266 mA** | 279 mA | **4.62 V** |
-| M2 peak (TX + LED + buzzer + fan start) | 420 mA | **718 mA** | 793 mA | **4.39 V** |
+| SN74LVC1T45 | TI **SCES515N** (Jun 2024) | "Ioff supports partial-power-down"; **VCC isolation**: if either VCC is at GND both ports go Hi-Z; Ioff ±1 µA (25 °C) / ±2 µA (−40–85 °C) | VCCA, VCCB 1.65–5.5 V; VI abs max 6.5 V; VIH 2 V at VCCA 3.0–3.6 V; ±32 mA at VCCB 4.5–5.5 V | Dual-supply translator (A = 3V3, B = 5 V). One channel per part; we need 2 (LED, MiCS heater). The 2-bit SN74LVC2T45 was **not read** (UNKNOWN) |
+| SN74LV1T125 | TI **SCLS745D** (Mar 2024) | **No Ioff row** found; "5.0V tolerance on input pins"; II ±1 µA at VI = 0 V or VCC | VCC 1.6–5.5 V; VIH ≈ 2.0–2.1 V at VCC 4.5–5.5 V; VOH 4.5 V min at −8 mA, 5 V | Single-supply level shift; Ioff **not shown** |
+| SN74AHCT1G125 | TI **SCLS378P** (Mar 2024) | **No Ioff**; II ±1 µA at VI = 5.5 V or GND, VCC 0–5.5 V (same as the '125) | VCC 4.5–5.5 V | Same as now |
 
-Worst case = bank at 4.75 V (USB minimum, ASSUME) with 0.45 Ω total path (cable 0.30 + PTC 0.15, both ASSUME).
+Only the LVC1T45 family has a stated Ioff and supply isolation. The PMS5003 lines would still need their own treatment (e.g., series R already limits current; a buffer with Ioff; or accept with a PMS-side evidence check).
 
-**Finding (CALC):** at that worst case **M2 drops board 5V to about 4.39 V, below the 4.5 V minimum of the PMS5003 and AHCT125**, and the XIAO's regulator input falls to about 4.39 − 0.45 − 0.6 ≈ 3.3 V, so 3V3 regulation is **not shown**. To keep ≥ 4.5 V at 0.79 A from a 4.75 V bank, the total path resistance must be ≤ about **0.31 Ω**, or the bank must hold ≥ about 4.9 V at 0.8 A with 0.45 Ω. This makes B1 and the cable a real requirement, and favours a lower-drop D1.
+## 3. USB input fault model (decision still open)
 
-**Runtime at M1 (1.33 W at 5 V)**, bank capacity rated at 3.7 V, 80–90 % conversion (ASSUME):
+**Normal range.** USB VBUS at the connector **4.75–5.5 V**, per TI **SLVSE24C** (TPS25820/21) §power-supply recommendations: "USB Specification Revision 2.0 and 3.1 requires VBUS voltage at the connector be between 4.75 V to 5.5 V." **The USB specifications themselves were not read**; this is a secondary citation. (Rev 1's 5.25 V upper figure is withdrawn.) A sink without PD negotiation receives the default 5 V; PD negotiation behaviour was not read (ASSUME).
 
-| Bank | Usable energy | M1 runtime |
+Consequence: 5.5 V at the connector equals the **maximum** of the PMS5003 (5.5 V MFR), the AHCT125 operating range (5.5 V DS) and the SK6812 abs max (5.5 V DS). Normal USB operation already reaches **zero margin** at the top (CALC from the cited range).
+
+**Capacitance at attach.** TI **SLVSDJ5D** (TPS25741) §8.1.1: "The USB Type-C specification requires that the capacitance on the VBUS pin of an empty receptacle be below 10 µF" (secondary citation, aimed at source receptacles). For a sink, the inrush/attach limit in the USB spec was **not read** (UNKNOWN). v2.1 has C1/C2 100 µF electrolytics on 5V; carrying them over would need an inrush limiter or a justified exemption.
+
+**Credible bank faults (external product, to verify per bank):**
+
+| Fault | Effect on our board | Status |
 |---|---|---|
-| 5,000 mAh | 14.8–16.7 Wh | **≈ 11–12.5 h** |
-| 10,000 mAh | 29.6–33.3 Wh | **≈ 22–25 h** |
-| 20,000 mAh | 59.2–66.6 Wh | **≈ 44–50 h** |
+| Bank output over-voltage (regulator fault) | Board 5V above 5.5 V on every 5 V part and the XIAO (VUSB abs 6.0 V) | **External dependency — verify for the specific bank** (documented OVP? certification?). Not assumed impossible |
+| Bank output collapse / auto-shutoff | Brown-out, reset | Functional; B3 |
+| Bank current limit / hiccup at M2 peak | Repeated brown-out | Functional; B2 |
+| Cable damage / intermittent contact | Brown-out, arcing at contacts | Strain relief required |
+| Hot-plug ringing: cable inductance with ceramic bulk | Overshoot at plug-in; for a low-ESR ceramic input it can approach twice the source voltage (general app-note result, **not read here: ASSUME**) | Needs a damped input (ESR, TVS, soft-start), decided at CAD with evidence |
+| ESD on the connector | Transient on VBUS/CC | ESD part required |
 
-Firmware duty-cycling (PMS sleep, Wi-Fi off) would lengthen this but raises the B3 auto-shutoff risk.
+**ESD parts and a fuse/PTC do not replace OVP.** A TVS cannot clamp a sustained bank over-voltage below 5.5 V without dissipating the bank's current. A fuse/PTC does not respond to voltage.
 
-## 5. Bank vs wall adapter (fallback)
+**Board-level OVP — open decision.** Either (A) define the bank's over-voltage behaviour as an external dependency with **evidence** (the bank's documented output OVP and its certification), with no board OVP; or (B) add an input OVP whose **trip and timing are guaranteed** (the same evidence problem as P1b: typical-only timing). **What would let us rely on the bank:** a named product with (1) a published output voltage range under load, (2) documented output OVP behaviour, (3) safety certification marks with a traceable listing, and (4) a manual covering low-current operation. Consumer banks rarely publish (1)–(2): **UNKNOWN until a specific bank is read.**
 
-| | Power bank | Wall adapter |
+## 4. Input resistance budget (CALC; preliminary targets only)
+
+Script: `calc/usb_rbudget_calc.py` (output beside it).
+
+| Element | Low | Nominal | High | Label |
+|---|---|---|---|---|
+| Board USB-C contacts (VBUS + GND) | 0.020 | 0.040 | 0.080 Ω | ASSUME (connector DS not read) |
+| Bank-side connector contacts | 0.020 | 0.030 | 0.050 Ω | ASSUME |
+| Cable, 2 conductors | 20 AWG 0.5 m: 0.033 | 24 AWG 1 m: 0.168 | 28 AWG 1 m: 0.426 Ω | CALC from copper AWG tables; gauge and length ASSUME (cheap cables are often thin: ASSUME) |
+| Protection | fuse 0251002: 0.047 (DS S11, cold) | PTC 0.100 | PTC 0.250 Ω | DS / ASSUME (no PTC chosen) |
+| Board traces | 0.010 | 0.020 | 0.030 Ω | ASSUME |
+| **Total** | **0.131** | **0.358** | **0.836 Ω** | CALC |
+| D1 (XIAO branch only) | 1N5817 ≤ 0.45 V at 1 A | | | DS |
+| LMBR4010 inside the XIAO | 0.6 V | | | MFR listing, If not given |
+
+Board 5V at M2 (≈ 0.73–0.85 A; the XIAO branch current rises as the voltage falls):
+
+| Bank at connector | Low | Nominal | High |
+|---|---|---|---|
+| 4.75 V | 4.65 V | **4.47 V** | **4.04 V** |
+| 5.00 V | 4.90 V | 4.73 V | **4.33 V** |
+
+**Preliminary CALC targets** for board 5V ≥ 4.50 V at M2 (≈ 0.78 A): R_total ≤ 0.32 Ω at a 4.75 V bank, ≤ 0.51 Ω at 4.90 V, ≤ 0.64 Ω at 5.00 V. The nominal case already fails at 4.75 V. These are targets for the design, **not validated limits**.
+
+## 5. Minimum (and maximum) operating voltage of each part at peak load
+
+| Part | Supply | Min | Max | Source | Binding? |
+|---|---|---|---|---|---|
+| PMS5003 | board 5V | **4.5 V** | 5.5 V | MFR manual V2.3 (3rd party) | **Yes (min)** |
+| SN74AHCT125 | board 5V | **4.5 V** | 5.5 V (abs 7 V) | DS SCLS264R §5.2 | **Yes (min)** |
+| SK6812 (Opsco) | board 5V | 3.7 V | 5.5 V abs | DS per earlier reads (not re-read now) | Max only |
+| Buzzer AI-1223-TWT-5V | board 5V | **UNKNOWN** | UNKNOWN | MFR page gives ≤ 30 mA at 5 V only | Open |
+| MiCS5524 breakout (heater) | board 5V | **UNKNOWN** (M-15) | UNKNOWN | — | Open (heater power, and so sensitivity, changes with voltage: functional) |
+| XIAO (via D1 → LMBR4010 → SGM6029) | board 5V − ≈ 1.05 V | SGM6029 VIN ≥ 1.95 V, but 3V3 needs VIN ≥ 3.3 V + dropout at 0.42 A (**dropout UNKNOWN**); ESP32-S3 VDD ≥ 3.0 V (DS) | SGM6029 5.5 V; VUSB abs 6.0 V | MFR / DS | Board 5V ≥ ≈ 4.05 V + dropout term |
+| #938 OLED | 3V3 | 3 V (MFR "3–5 V") | 5 V | MFR | Via 3V3; SSD1306 VBAT NOT VERIFIED (M-22) |
+| BME680 | 3V3 | 1.71 V | 3.6 V | DS (S20) | No |
+
+**Binding minimum: 4.5 V on board 5V at M2** (PMS5003, AHCT125). **Binding maximum: 5.5 V**, equal to the top of the USB range.
+
+## 6. Bank requirements and power budget
+
+Unchanged from rev 1, with these corrections:
+- **B1:** output at the connector stays within 4.75–5.5 V under load (USB range, secondary citation), **and** the bank's voltage at 0.8 A is high enough for the §4 target with the actual cable.
+- **B5:** bank OVP and certification must be **documented for the specific bank** (external dependency).
+- Budget (rev 1 §4, CALC): M1 266 mA, M2 718 mA at 5.00 V with the #938 (40 mA peak is ASSUME). Runtime at M1 1.33 W: 5,000 mAh ≈ 11–12.5 h; 10,000 ≈ 22–25 h; 20,000 ≈ 44–50 h (80–90 % ASSUME).
+- Bank vs adapter and the list of parts that may be removed: rev 1 §5–6, unchanged. Nothing is removed.
+
+## 7. Revised block diagram
+
+```
+ [Certified USB power bank]  -- external dependency: OVP, load regulation, auto-off, certification (verify per bank)
+          │  USB cable: gauge/length set by the §4 target; strain relief in the case
+          ▼
+ J_USB (USB-C sink) ── CC1/CC2: 5.1 kΩ each to GND
+   VBUS ── ESD ── fuse (preferred over PTC for drop) ── [input OVP? OPEN] ── [inrush/damping? OPEN] ── board 5V
+                                                                                 │
+     PMS5003 (4.5–5.5)  MiCS5524 (?)  SK6812 (3.7–5.5)  buzzer (?)  level shifter (AHCT125 now; LVC1T45-type with Ioff = option)
+                                                                                 │
+                     D1 (Schottky)  ── or ──  [power-mux / VBUS-sensing switch: option for X1]
+                                                                                 ▼
+                         XIAO 5V pin ── (LMBR4010 position UNKNOWN) ── SGM6029C 1 A ── 3V3 → ESP32-S3, #938, BME680
+                                                                                 ▲
+                         XIAO USB-C (programming): may back-feed or be back-fed → X1
+```
+
+## 8. Blockers before CAD
+
+| ID | Blocker | Evidence that would close it |
 |---|---|---|
-| Portability | Portable; a box and cable beside the unit | Fixed near an outlet |
-| Runtime | Limited (§4) | Unlimited |
-| Charge safety (P6) | Bank's own charger (UNKNOWN per product) | No battery: P6 does not apply |
-| Auto-shutoff (B3) | Risk | None (ASSUME) |
-| Voltage under load (B1) | Usually unpublished | Adapter label often gives 5 V at rated current; regulation still UNKNOWN |
-| Board design | Same USB input | Same USB input: the board does not change |
+| X1 | Board 5V vs XIAO USB-C when both are connected (back-feed into a PC) | Seeed schematic showing the 5V pin's position vs LMBR4010; then either a power-mux/blocking part with DS behaviour, or a documented rule (procedure, not protection) |
+| X2 | Input OVP decision (A rely on a verified bank vs B board OVP with guaranteed timing) | Input fault requirements written and agreed; for A, the specific bank's documents |
+| X3 | Resistance budget: board 5V ≥ 4.5 V at M2 | Connector DS, chosen fuse DS, cable spec (gauge, length), trace calc; bank output at 0.8 A |
+| X4 | P9 (PMS5003 lines; AHCT125 at VI = 3.3 V; outputs) | PMS5003 input data, or an Ioff/isolation translator (LVC1T45/2T45 DS), or a series-R bound accepted with evidence |
+| X5 | Top-of-range margin: 5.5 V USB = 5.5 V part limits | Decision: accept zero margin per USB spec, or add regulation/OVP |
+| X6 | Hot-plug overshoot and attach capacitance | USB sink capacitance rule (spec section read), damping design with ESR/TVS evidence |
+| X7 | Buzzer and MiCS5524 voltage ranges | MFR documents |
+| X8 | SGM6029 dropout at 0.42 A | SGM6029 DS (100 % duty behaviour, PMOS RDS(on)) |
+| X9 | Bank selection documenting B1–B6 | Owner chooses; documents read |
+| X10 | #938 full-on current; SSD1306 VBAT NOT VERIFIED | Unchanged (M-22) |
 
-Because the board input is the same, the adapter is a no-CAD fallback if a suitable bank cannot be documented.
-
-## 6. Parts that may be removed in a future design (nothing removed yet)
-
-| Ref | Part | Why it could go |
-|---|---|---|
-| — | Adafruit #4755 charger module, J2 header | No battery on our board |
-| — | Adafruit #2011 battery pack | Same |
-| U4 | TPS610333 boost | Bank supplies 5 V |
-| L1 | XEL4020 inductor | Boost removed |
-| C9, C12, C13, C14 (boost input/output caps) | Some may stay as 5V bulk | Re-evaluate at CAD |
-| F1 | 0251002 fuse in the battery line | Replaced by a USB-input fuse/PTC (could be the same part only after a new calc) |
-| J3 + switch path (NKK rocker) | Power switch | Optional: the bank button or cable acts as on/off; keep if wanted (then it switches USB 5 V) |
-| R1, R2, C3 (VBAT divider), VBAT_ADC use of GPIO2 | Battery sense | No battery; frees GPIO2 (ADC1) — could help P9 or other uses |
-| TP1 (BAT) | Test point | No BAT net |
-| BOOST_IC rule area, boost fine-pitch rule | CAD rules | No fine-pitch boost |
-
-M-20 and V22-2 disappear with the VBAT divider. V22-1, V22-3 and V22-4 are replaced by the input and bank requirements above.
-
-## 7. Open questions
-
-1. Is the bank's own fault behaviour (over-voltage, over-current) accepted as **out of scope** for a certified product, or must our input add OVP (with guaranteed timing)? (Decides the input section.)
-2. Which bank, with documents showing B1–B3? (Owner choice; no product named here.)
-3. XIAO 5V-pin/VBUS wiring and internal diode: re-read the Seeed XIAO ESP32-S3 schematic.
-4. SGM6029 variant (0.6 A or 1 A) and its VIN range/dropout at ≈ 3.3–3.9 V input.
-5. D1: Schottky or an ideal-diode/load-switch part (lower drop), with its reverse-blocking DS spec.
-6. P9: Ioff-rated buffer or a different supply arrangement.
-7. #938 full-on current (M-22) and SSD1306 VBAT (NOT VERIFIED).
-8. MiCS5524 breakout supply limit (M-15); buzzer voltage range.
-9. USB-C connector and case strain relief design; case change (battery bay no longer needed).
-10. Is the J3 power switch kept?
-
-## 8. Evidence needed before any CAD
-
-1. A second review of this note and a decision on question 1 (input OVP or bank out of scope).
-2. Seeed XIAO ESP32-S3 schematic re-read for the 5V pin, VBUS and the internal diode; SGM6029 DS re-read (variant, VIN, dropout).
-3. DS for each new input part (connector drawing, ESD part, fuse/PTC, D1 replacement if any, Ioff buffer if (a)).
-4. A path-resistance budget (cable, connector, PTC, D1) that keeps board 5V ≥ 4.5 V at M2 for the bank minimum chosen; and the 3V3 headroom at that voltage.
-5. A requirements matrix and fault analysis rewritten for USB input (cable pull, connector short, ESD, D1 short/open, PTC behaviour, P9).
-6. Then KiCad changes in a **new** folder (v1.4 and v2.1 unchanged), DRC + real KiCad 8/9 ERC, JLC preview — and still no power-up approval.
+**Not ready for CAD** until X1–X3 and X5 are decided, and the evidence for X4, X6–X8 is read or the item is explicitly carried as a documented risk.
