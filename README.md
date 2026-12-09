@@ -56,7 +56,7 @@ In December 2026, 11 students and a teacher at my school in Lynwood were intervi
 | Environment sensor | Adafruit **BME680** (#3660) | Temperature, humidity, pressure and VOC in one |
 | Screen | **2.42 in SSD1309 OLED**, 128 × 64, I2C | Big and readable from across a room |
 | Battery | Adafruit **#2011** protected LiPo, 3.7 V 2000 mAh | Has its own protection circuit |
-| Charger | Adafruit **#4755** USB-C charger (TI BQ24074) | Charges while running (load sharing), with timers and input protection |
+| Charger | Adafruit **#4755** USB-C charger (TI BQ24074) | Charges while running (load sharing). On this module the safety timers are disabled and the temperature input is tied to a fixed resistor, so temperature monitoring is disabled and charging-temperature protection is not provided |
 | 5 V supply | TI **TPS61023** boost converter on the PCB, 4.85 V | Fixed output with built-in over-voltage stop |
 | Board | Custom 2-layer PCB, 90 × 70 mm (KiCad) | Everything plugs into one board |
 | Case | 3D-printed PLA/PETG, 98 × 78 × 48 mm | Designed in CadQuery, opens in Onshape |
@@ -71,15 +71,18 @@ Details: [docs/hardware.md](docs/hardware.md) · [docs/case.md](docs/case.md) ·
 
 The newest design is the **v2.1 engineering candidate** ([hardware/pcb/v2.1-candidate](hardware/pcb/v2.1-candidate/README.md)): a fixed 5 V boost chip, and the battery moved onto the charger module. It is not approved and must not be built or powered. The current status and the must-fix list for the next board (v2.2) are in [AQS-STATUS-AND-REQUIREMENTS.md](hardware/pcb/v2.1-candidate/AQS-STATUS-AND-REQUIREMENTS.md). The last complete board package is **v1.4**. On paper: DRC has 0 errors, the schematic matches the PCB, the Gerbers match the board, and the 5 V rail calculates to 4.72-4.98 V.
 
-**Engineering hold (Dec 9, 2026).** A design review found three things to fix before ordering:
+**Must-fix before any v2.2 board (all still open):**
 
-1. **Boost layout:** the TPS61023's output-capacitor current returns through vias instead of on the top layer the way TI's reference layout does. Fixable by moving the inductor and capacitors.
-2. **Over-voltage protection:** none of the protection paths has a guaranteed maximum response time, so a worst-case voltage spike can't be proven to stay under the LED's 5.5 V limit.
-3. **Battery protection:** the battery pack's protection chip settings could not be confirmed, and there is no defined way to recharge the pack if its protection has tripped.
+1. **Over-voltage on 5V:** if one solder joint on the boost chip fails, 5V may rise to about 6 V, above two parts' 5.5 V limit. No protection part guarantees its reaction time at 5 V.
+2. **Battery reading backup:** a single failed resistor can make the battery reading wrong; an independent second measurement is needed.
+3. **Boost chip layout:** the feedback link must not run under the chip between two ground pads.
+4. **Charging temperature:** the charger does not check battery temperature; the next board needs hardware that stops charging outside 0–45 °C or when the sensor is broken.
 
-Also still to do before ordering: run ERC in KiCad 8/9, check five part drawings by eye, confirm two part rotations in JLCPCB's preview, have a qualified adult/professional review the power circuit, and update the case for the new charger.
+Other open items: fuse sizing against peak current, the boost chip's current limit at low battery, two footprint re-checks, a real ERC in KiCad 8/9, and a JLCPCB preview.
 
-**Until a real board has been tested by a qualified person, don't run it from the battery unsupervised.**
+**The v2.1 candidate is not approved to be built, powered or charged.** No qualified reviewer has checked it.
+
+(v1.4 was put on an engineering hold on Dec 9 for its boost layout, over-voltage and battery-protection evidence; v2.1 replaced its power section.)
 
 Full review: [docs/design-review-v1.4.md](docs/design-review-v1.4.md) · what went wrong in every version: [docs/what-went-wrong.md](docs/what-went-wrong.md) · verdict table: [hardware/pcb/v1.4/VERDICT-v1.4.md](hardware/pcb/v1.4/VERDICT-v1.4.md)
 

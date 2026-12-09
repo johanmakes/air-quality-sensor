@@ -23,6 +23,8 @@ Files: [`hardware/pcb/v1.4/`](../hardware/pcb/v1.4/)
 
 ## Power path
 
+> **This page describes v1.4.** v2.1 changed the power section (battery on the #4755 charger, fixed 5 V TPS610333 boost, no Q2/Q5/Q6). For v2.1 and the v2.2 must-fix list see [AQS-STATUS-AND-REQUIREMENTS.md](../hardware/pcb/v2.1-candidate/AQS-STATUS-AND-REQUIREMENTS.md). The eFuse idea below was later dropped (no option guarantees its timing at 5 V).
+
 ```
 Adafruit #2011 LiPo (protected, 2000 mAh)
   → J1 (JST-PH)

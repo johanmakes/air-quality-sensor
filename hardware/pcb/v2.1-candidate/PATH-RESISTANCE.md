@@ -196,12 +196,12 @@ How much of a BAT-node drop the filtered reading shows (τ 5 ms), by step durati
 - **Failure modes:**
   - Firmware hang: no gate at all.
   - R1 open: the pin reads about 0 V, which is fail-safe if firmware treats a reading below 2.5 V as "sensor fault, M1 only".
-  - **R2 open:** the pin is pulled toward BAT through 100 k and clamped, so it reads **high**. This is **not fail-safe and not detected.**
+  - **R2 open:** the pin is pulled toward BAT through 100 k and clamped, so it reads **high**. *(Superseded by M20-R2-OPEN-ANALYSIS.md: the reading saturates (computed ≥ 5 V, impossible) and is detected by firmware check A; detection, not protection. Drift is the residual. M-20 OPEN.)*
   - ADC calibration eFuse missing: the calibration API returns not-supported. Firmware must then disable peak events.
 
 ### 6.6 Open-R2 failure and a second, independent divider (study only, NOT implemented)
 
-**Failure.** If R2 opens, VBAT_ADC is pulled toward BAT through R1 and clamped at the pin. The reading goes high, so the gate always passes. This is a credible dangerous failure (agreed in review).
+**Failure.** If R2 opens, VBAT_ADC is pulled toward BAT through R1 and clamped at the pin. The reading goes high, so the gate always passes. This is a credible dangerous failure (agreed in review). *(Superseded: see M20-R2-OPEN-ANALYSIS.md; saturated reading detected by check A.)*
 
 **Option: a second divider on a separate ADC1 pin**, with firmware comparing the two readings. Two pins on the same divider would not help.
 
@@ -240,7 +240,7 @@ This change is agreed in principle, but only once the following are written down
 |---|---|
 | Wire gauge and length for OUT and GND (for example 22 AWG, ≤ 5 cm), with insulation rating and colour (red OUT, black GND) | OPEN: to be fixed in a wiring drawing |
 | Connection points: #4755 OUT/GND pads → J2.3 (CHG_OUT) and J2.2/J2.4 (GND), soldered into the J2 holes with no header | OPEN |
-| Polarity check before any first power-up, by a qualified person | OPEN |
+| Polarity check (future design only; no power-up of v2.1 is planned or approved) | OPEN |
 | Strain relief: wire tie or adhesive anchor on both boards, so no flexing at the solder joints; mechanical drawing of the case bay | OPEN: needs the case v3.3 bay for the #4755 |
 | No fuse or protection element bypassed: F1 stays in series at CHG_OUT → CHG_F, and the pack still plugs into the #4755 JST behind its PCM | Holds in the current CAD (CAD) |
 | Saving about 80 mΩ in the high case | ASSUME (header contact resistance not read) |

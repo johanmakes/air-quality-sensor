@@ -81,7 +81,7 @@ v1.4 swapped the generic modules for parts with real datasheets: a TI TPS61023 b
 ### No part promises how fast it reacts
 - **Problem:** none of the over-voltage parts gives a maximum response time, so a worst-case spike (modelled at 5.4–6.1 V) can't be proven to stay under the LED's 5.5 V limit.
 - **Why it happened:** a datasheet "typical" value isn't a guarantee, and I needed a guarantee.
-- **Fix (planned):** add an eFuse with over-voltage lockout and extra output capacitance.
+- **Fix (planned for v1.4, later dropped):** an eFuse with over-voltage lockout and extra output capacitance. In v2.1 I checked nine options, including eFuses; none guarantees its reaction time at 5 V, so this is now a must-fix for v2.2 (see the status page).
 
 ### The battery's own protection is a mystery
 - **Problem:** the exact trip settings of the pack's protection chip aren't published, and the board has no defined way to recharge a pack whose protection has tripped.
@@ -174,4 +174,4 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 
 - **ERC never run in KiCad 8/9.** The design was checked with KiCad 7 (DRC clean), but the electrical rules check needs a newer version. v2.1 adds a reduced ERC script, which does not replace the real one. This is required before ordering.
 - **Some datasheet drawings were never checked by eye.** A few part footprints (Q2, Q3, Q5, SK6812, L1) still need a visual check against their drawings.
-- **Nothing is tested.** All numbers are calculations. The first real board must be checked by a qualified person before running on battery.
+- **Nothing is tested.** All numbers are calculations. The v2.1 candidate is not approved to be built, powered or charged; any future board needs the v2.2 must-fixes closed and a qualified person's review first.

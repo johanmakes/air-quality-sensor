@@ -61,7 +61,7 @@ The guide (S9) says the same: THERM is an "optional external NTC thermistor inpu
 
 VTS = ITS × 10 kΩ = **0.71–0.79 V** (72 µA × 9.9 kΩ to 78 µA × 10.1 kΩ; resistor ±1 % ASSUME). This is always between VHOT max 0.33 V and VCOLD min 2.0 V. **TS is permanently "in range": the charger never suspends for temperature.** This is the DS-intended way to *disable* temperature monitoring, not a protection. With the timers also off (TMR grounded), the only charge-termination mechanisms are the BQ24074 voltage regulation/termination and the pack PCM over-charge cut-off (PCM thresholds UNKNOWN, M-7).
 
-**Fixed 10 kΩ cannot guarantee safe charging. P6 NOT MET** (expected; confirmed).
+**Fixed 10 kΩ: temperature monitoring disabled; charging-temperature protection not provided. P6 NOT MET** (expected; confirmed).
 
 ## 4. Can an NTC on TS meet 0–45 °C? (CALC — PRELIMINARY)
 

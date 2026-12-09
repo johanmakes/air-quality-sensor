@@ -20,7 +20,9 @@ Everything below happened in December 2026. **No version has been built or teste
 | **v1.3** | 2 A fast fuse F1 added, P6KE7.5A TVS clamp on the boost output, power flags for ERC | Bound an MT3608 runaway (its trimmer can fail and send the output very high) |
 | v1.3 review | The TVS is a pulse part being used as a DC clamp (3–14 W fault vs ~2 W it can shed); fuse behaviour in the 2–4 A band not guaranteed → **protection not defensible** | Second design review |
 | **v1.4** | MT3608 module and TVS removed. **TI TPS61023 boost on the board** at a fixed 4.85 V with built-in OVP. Cut-off retuned with 0.1 % resistors (5.200–5.335 V). Fuse moved to the battery side. TP4056 replaced by the **Adafruit #4755** charger (load sharing, timers, input OVP). Generic battery replaced by the protected **Adafruit #2011** 2000 mAh pack. LED changed to the SK6812 (5.5 V max vs 5.3 V). Wider battery traces | Replace unprotected modules with parts that have datasheet guarantees |
+| v1.4 note | Correction: the #4755 module has its charge safety timers **disabled** (TMR tied to ground) and no battery temperature sensing (fixed 10k on TS) | Found while checking v2.1 |
 | v1.4 review (Dec 9) | **Engineering hold:** boost layout deviates from TI's reference; no protection path has a guaranteed response time, so the worst-case peak can't be proven below 5.5 V; battery pack protection values unknown | Third design review |
+| **v2.1 candidate** (Dec 9) | Battery moved onto the #4755 charger; fixed 5 V TPS610333 boost; reverse-battery circuit and TL431 cut-off removed. **Not approved to be built, powered or charged**: four must-fix requirements for v2.2 are open (over-voltage on 5V, battery reading backup, boost feedback routing, charging temperature) | Simpler power path with datasheet-bounded parts; see the status page |
 
 ## Case versions
 
@@ -29,5 +31,5 @@ See [case.md](case.md#version-summary).
 ## What I learned
 
 - Cheap modules (TP4056, MT3608) are easy to wire but come with no guarantees, which made the protection circuits around them hard to prove safe. Moving to parts with real datasheets (TPS61023, BQ24074) made the design easier to check.
-- Every review was done on paper. The next step that matters most is a qualified person reviewing the power circuit and testing a real board.
+- Every review was done on paper. The next steps are closing the four v2.2 must-fix requirements and getting a qualified person to review the power circuit. Until then nothing is approved to be built, powered or charged.
 - I kept every old version and wrote a change log for each one, so a reviewer can see why each part is there.

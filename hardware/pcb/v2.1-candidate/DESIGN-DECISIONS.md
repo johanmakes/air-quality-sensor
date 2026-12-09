@@ -55,7 +55,7 @@ All entries come from the sources in REFERENCES.md. "UNKNOWN" means no source gi
 
 **It does not meet P1 (single-fault over-voltage).** If the FB–VIN connection opens, the part's behaviour is not stated by TI. The defensible worst case is the OVP ceiling of up to 6.0 V, which is above the SK6812 (5.5 V abs max) and PMS5003 (5.5 V max).
 
-C2 would close that gap only if the LTC4365's response time were guaranteed at 5 V. It is not, so C2 is **UNRESOLVED** and is listed for the reviewing engineer (FAULT-ANALYSIS F-1). The other route is to accept a documented residual risk: FB is a short trace on the IC's own pin pair under an inspected solder joint.
+C2 would close that gap only if the LTC4365's response time were guaranteed at 5 V. It is not (DS: timing given at 12 V only), so C2 is **UNRESOLVED** (FAULT-ANALYSIS F-1). **Update (9 Dec):** P1b is NOT MET and is mandatory v2.2 requirement V22-1; it is not accepted as a residual risk, and no reviewer is available (AQS-STATUS-AND-REQUIREMENTS.md).
 
 ### What a reviewer might reasonably decide differently
 - Keep B2 with a different LDO that has a guaranteed dropout and accuracy at a 0.3–0.4 V headroom. No such part was qualified here.
@@ -114,7 +114,7 @@ Source: TI LP38692, SNVS322M [S5]. The v2.0 proposal's numbers are in its `calc/
 - It removes the divider fault paths (C1).
 - It bounds the fault current (C1).
 - It keeps the FB–VIN connection as a direct trace between adjacent pins 5 and 3 of U4 (CAD: 0.3 mm F.Cu track through the pad rows, no via).
-- It leaves P1 **open**, for the engineer to choose between C2 (with a vendor response-time confirmation at 5 V) and a documented residual risk.
+- It leaves P1b **NOT MET**. Update (9 Dec): P1b is mandatory v2.2 requirement V22-1, not a residual risk; the FB strap routing is V22-3.
 
 ---
 

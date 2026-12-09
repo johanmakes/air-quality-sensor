@@ -113,7 +113,7 @@ These are not tested. Cell capacity at the actual current and temperature is not
 - SGM6029 efficiency at 440 mA.
 - Battery internal resistance at end of discharge.
 
-Each one changes M2 battery current and the low-battery margin. **All of them need supervised bench measurement on a reviewed prototype, not calculation.**
+Each one changes M2 battery current and the low-battery margin. **All of them need bench measurement on a future reviewed prototype (not v2.1), not calculation.**
 
 ## 7. Low battery
 
