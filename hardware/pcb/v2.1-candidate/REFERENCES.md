@@ -39,6 +39,8 @@ The earlier registers stay valid for what they cite:
 | S20 | **Bosch BME680 datasheet BST-BME680-DS001** | electrical | Heater current |
 | S21 | **TI BQ24072/3/4/5/9, SLUS810K (Mar 2015)**, read from a public mirror of rev K (current TI rev N not re-read) | Electrical characteristics, power path | VDO(BAT-OUT) 50 typ / 100 max mV at IOUT 1 A, VIN 0 V, VBAT > 3 V, TJ 0–125 °C; no MIN |
 | S22 | **NKK "Series CW Miniature Power Rockers"** (Farnell datasheet 1784498) | general specifications | Contact resistance 20 mΩ max (initial/after life not stated); 4 A @ 30 V DC resistive |
+| S23 | **Espressif ESP32-S3-PICO-1 Series Datasheet v1.1 (2024-01-29)**, same ESP32-S3 die (current ESP32-S3 chip datasheet not re-read); also ESP32-S3 Series Datasheet v0.6.1 (2021) Table 17 | Tables 3-5 and 3-6 | DNL ±4 LSB, INL ±8 LSB (25 °C, Wi-Fi off, 100 nF); total error ATTEN3 (0–2900 mV) ±50 mV; ATTEN0–2 ±5/±6/±10 mV |
+| S24 | **ESP-IDF ADC docs (ESP32-S3)**, oneshot/calibration pages | attenuation, calibration | ATTEN DB_12 range 0–3100 mV; reference 1000–1200 mV between chips; curve-fitting eFuse calibration; ADC2 shared with Wi-Fi; 100 nF bypass + multisampling suggested |
 
 ## Not obtained (UNKNOWN)
 

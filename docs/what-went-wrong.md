@@ -118,6 +118,12 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Fix:** No board change. A new page (`PATH-RESISTANCE.md`) lists each part with its source. With the worst-case wiring, the firmware has to stop the big current bursts (Wi-Fi, buzzer, LED, fan start) once the battery reads below about 3.6 V at light load, not 3.4 V. The screen must never be fully lit.
 - **Lesson:** Add up a power path part by part, ground return included, and treat any piece without a datasheet number as an unknown range, not one number.
 
+### The battery reading isn't the battery voltage
+- **Problem:** my low-battery limit assumed the board's battery reading equals the battery's own voltage. It doesn't. The reading is taken after the wiring drop, so it reads lower while the sensors run. And the ESP32-S3's ADC is only promised to ±50 mV at the range this needs, which is about ±0.1 V on the battery once the divider halves it. With the resistor tolerances and things nobody specifies (temperature, Wi-Fi noise), the error could reach about ±0.2 V.
+- **Why:** I had treated the measurement as exact and never checked the ADC's accuracy in Espressif's documents. The 5 ms filter on the input also hides short Wi-Fi bursts, so a "check during the peak" rule doesn't see them.
+- **Fix:** no board change. The firmware checks *before* turning on a big load, using a reading taken while only the sensors run. The limit is 3.6 V, or 3.7 V if the load during the reading is unknown. I also wrote down that if the lower divider resistor breaks, the reading goes high and nothing notices.
+- **Lesson:** a measurement needs its own error budget, and what a sensor is told to watch can matter as much as the number.
+
 ### The schematic notes still described the old board
 - **Problem:** after the power changes, the schematic's text notes still said "leave the charger's battery socket empty". That is the opposite of the new design.
 - **Fix:** regenerated the notes and title block for v2.1.

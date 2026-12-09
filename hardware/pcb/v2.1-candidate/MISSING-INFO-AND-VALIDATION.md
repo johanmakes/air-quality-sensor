@@ -24,6 +24,9 @@ I don't have a teacher or engineer available to review this design. That does no
 | M-14 | BQ24074 BAT-FET resistance; #4755 OUT capacitance | Path resistance and start-up | **BAT-FET partly closed (9 Dec):** SLUS810K VDO(BAT-OUT) 50 typ / 100 max mV at 1 A, VBAT > 3 V, TJ 0–125 °C, giving 50 / 100 mΩ (CALC). There is no MIN, and below VBAT 3 V it is UNKNOWN. #4755 OUT capacitance is still open (Adafruit schematic). |
 | M-15 | MiCS5524 breakout supply limit | P1b list incomplete | Adafruit schematic |
 | M-16 | Path-resistance elements still ASSUME: pack PCM FETs and leads, JST-PH contacts, J2/J3 header contacts, wire gauges and lengths, F1 hot resistance, GND return | R_path spans 235–531 mΩ, and the M2/M2b margins and the low-battery thresholds depend on it (`PATH-RESISTANCE.md`) | Identify the PCM FET and the connector series (read their DS); fix the wire gauge and length in the build drawing; read the Littelfuse temperature/resistance data |
+| M-17 | ESP32-S3 ADC error over 0–45 °C, supply and with Wi-Fi on (only ±50 mV ATTEN3 total error is DS, conditions not stated); MFR-25 TCR; pin leakage | The 3.6/3.7 V gate carries ±50 mV of ASSUME error | Current ESP32-S3 chip datasheet; Yageo MFR DS; then a supervised bench calibration |
+| M-18 | Wi-Fi TX burst and PMS fan-start durations | Decide whether a during-peak reading is meaningful (5 ms filter) | Espressif/Plantower DS; supervised measurement |
+| M-19 | Soldered #4755 → board wiring drawing (gauge, length, strain relief, polarity, case bay) | Conditions for the conditionally agreed J2 change (`PATH-RESISTANCE.md` §7) | Wiring drawing + case v3.3 |
 
 ## B. Physical validation that a design like this needs
 

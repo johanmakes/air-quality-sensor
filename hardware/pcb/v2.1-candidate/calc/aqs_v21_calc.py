@@ -338,6 +338,75 @@ print("  current, do not act if firmware hangs, and are not hardware protection.
 print("  over-discharge protection; the BQ24074 and F1 are the only over-current elements (F1 NOT COORDINATED).")
 
 # ---------------------------------------------------------------------------
+h("5d. ROUND 8: BATTERY MEASUREMENT MODEL BEHIND THE LOW-BATTERY GATE (load management only)")
+print("Sense circuit (CAD, scripts/design.py): BAT -- R1 100k -- VBAT_ADC -- R2 100k -- GND; C3 100 nF VBAT_ADC-GND.")
+print("VBAT_ADC -> XIAO D1 = GPIO2 = ADC1_CH1 (ADC1: usable while Wi-Fi runs; ADC2 is shared with Wi-Fi).")
+print("R1/R2: YAGEO MFR-25FBF52-100K, 1 % (BOM). TCR not read -> ASSUME +/-100 ppm/C each. C3: TDK FG18X7R1H104KNT06, X7R +/-10 %.")
+print("It measures the BAT node (U4 VIN), after the whole R_path drop - not the cell.")
+K = 0.5
+ratio_err = (1 - K) * (0.01 + 0.01)            # worst-case ratio error from two 1 % resistors
+tcr_err = (1 - K) * (2 * 100e-6) * 20          # +/-20 C from 25 C, opposite TCR (ASSUME)
+tau = (100e3 * 100e3 / 200e3) * 100e-9
+print(f"  Divider ratio 0.500; ratio error {ratio_err*100:.1f} % (CALC, 1 %); TCR drift {tcr_err*100:.2f} % (ASSUME TCR)")
+print(f"  Filter: tau = (R1||R2) * C3 = {tau*1e3:.1f} ms (C3 +/-10 % -> {tau*0.9e3:.1f}-{tau*1.1e3:.1f} ms)")
+print("  ADC input at BAT 3.0-4.2 V: 1.50-2.10 V -> needs ATTEN3 (DB_12). ATTEN2 range ends at 1.6 V (DS).")
+ADC_ERR = 0.050
+print("  ESP32-S3 ADC calibrated total error, ATTEN3 (0-2900 mV): +/-50 mV (DS: Espressif ESP32-S3-PICO-1 datasheet")
+print("  v1.1 Table 3-6, same ESP32-S3 die; conditions of that table not stated; Table 3-5 INL/DNL at 25 C, Wi-Fi off,")
+print("  100 nF on the pin). Error over temperature, supply and with Wi-Fi on: NOT SPECIFIED -> UNKNOWN.")
+print("  ASSUME extra +/-25 mV at the pin for 0-45 C, supply and Wi-Fi noise (to be measured).")
+ADC_EXTRA = 0.025
+LEAK = 0.005   # ASSUME: pin leakage x 50 k Thevenin (pin leakage at ADC input not read)
+for vb in (3.0, 3.6, 4.2):
+    e_adc = ADC_ERR / K
+    e_ratio = vb * (ratio_err + tcr_err)
+    e_extra = ADC_EXTRA / K
+    tot_ds = e_adc + e_ratio + LEAK
+    tot = tot_ds + e_extra
+    print(f"  at BAT {vb:.1f} V: ADC {e_adc*1e3:.0f} + divider {e_ratio*1e3:.0f} + leakage {LEAK*1e3:.0f} mV"
+          f" = {tot_ds*1e3:.0f} mV (DS/CALC + small ASSUME); + temp/Wi-Fi {e_extra*1e3:.0f} mV (ASSUME) = {tot*1e3:.0f} mV")
+E_TOT = ADC_ERR / K + 3.6 * (ratio_err + tcr_err) + LEAK + ADC_EXTRA / K
+print(f"  Worst-case measurement error used below: +/-{E_TOT*1e3:.0f} mV at the BAT node (linear sum, not RSS).")
+print("  Calibration: a one-point bench calibration of each unit against a meter would cut the ADC+divider")
+print("  terms; until it is done the full error applies.")
+
+print("  Light-load reading is NOT the cell: in M1 the reading = cell - I_M1 * R_path.")
+I_M1 = MODES["M1 all on, continuous"]
+worst_thr = 0
+for r, lab in zip(RP, ("low", "nom", "high")):
+    vb_need = vb_min(M2)
+    cell_need, _ = cell_for_vb(vb_need, M2, r)
+    i1 = _ibat(VO_MAX * I_M1 / 0.85, cell_need, r)
+    read_m1 = cell_need - i1 * r
+    thr = read_m1 + E_TOT
+    worst_thr = max(worst_thr, thr)
+    print(f"    R {lab:4s} {r*1e3:3.0f} mOhm: M2 needs cell {cell_need:.2f} V; at that cell the M1 reading is"
+          f" {read_m1:.2f} V -> gate >= {thr:.2f} V (reading + error)")
+print(f"  Conservative gate for M2 events (covers all three R cases, M1 reading): >= {worst_thr:.2f} V -> use 3.6 V")
+c_hi, _ = cell_for_vb(vb_min(M2), M2, RP[2])
+print(f"  If the sample is taken at NO load (reading = cell): gate >= {c_hi + E_TOT:.2f} V (R high). So the 3.6 V gate")
+print("  is valid only when the sample is taken in the M1 baseline state (sensors on, no peak event); a sample")
+print("  at a lighter or unknown load needs >= 3.7 V. Firmware must fix the load state at the sample.")
+print("  with 0.1 V hysteresis (re-enable at 3.7 V). M2b: forbidden at every reading (OLED rule).")
+print("  Earlier round-7 figure 3.57 V assumed the light-load reading equals the cell and a smaller error;")
+print("  this section replaces it.")
+
+h("5e. ROUND 8: SAMPLING DELAY, FILTERING AND LOAD TRANSIENTS")
+for tb in (0.5e-3, 1e-3, 5e-3, 25e-3, 100e-3):
+    frac = 1 - math.exp(-tb / tau)
+    print(f"  Step lasting {tb*1e3:5.1f} ms: filtered reading shows {frac*100:5.1f} % of the BAT-node drop")
+print("  => Wi-Fi TX bursts (sub-ms to few ms, ASSUME) are mostly hidden by the 5 ms filter. A 'sample during the")
+print("     peak' rule (D8 3.2 V) is therefore NOT reliable for TX; it is valid only for steps > ~25 ms (5 tau),")
+print("     e.g. the PMS fan start (duration UNKNOWN). The gate must be a PRE-CHECK before enabling a peak event.")
+print("  Firmware model (proposed): sample every 1 s, 16-sample average, at least 25 ms after any load change;")
+print("  check the gate before Wi-Fi TX, LED white, buzzer, PMS start. Cell voltage changes slowly (minutes),")
+print("  so the 1 s period adds no meaningful error. Response time to a crossing: <= 1 s + one task cycle.")
+print("  Limits: firmware hang, ADC fault, R1 open (reads 0 V -> fail-safe: treat < 2.5 V reading as 'sensor")
+print("  fault, run M1 only') or R2 open (reads ~BAT clamped by the pin: reads HIGH -> NOT fail-safe; UNDETECTED).")
+print("  None of this is hardware protection: PCM = over-discharge, BQ24074 + F1 = over-current (F1 NOT COORDINATED),")
+print("  TPS610333 ILIM below 3.6 V UNPROVEN.")
+
+# ---------------------------------------------------------------------------
 h("6. WHY B2 (LP38692MP-5.0 after a 5.135-5.42 V boost) WAS DROPPED")
 for i in (0.25, 0.50, 0.65):
     lin = 0.100 + (0.800 - 0.100) * (i - 0.1) / 0.9
