@@ -38,7 +38,11 @@ Assumptions and notes:
 - 3V3 peak vs the XIAO SGM6029 (0.6 A or 1 A variant UNKNOWN): 576 mA with the current module is close to a 0.6 A limit, while about 410 mA leaves room.
 - With any module of about 40 mA or less, "all pixels lit" is **below** the 60 mA OLED peak already assumed in M2. **The M2b case disappears**, and the worst case becomes M2. The 3.6 V gate (§6.4 of `PATH-RESISTANCE.md`) then covers every screen content. The OLED ≤ 30 % rule is no longer needed for current.
 
-## 3. Recommendation (provisional)
+## 3. Recommendation
+
+**Decision:** the **Adafruit #938** is agreed over the Waveshare 1.3 (B). It has a documented regulator, level shifting, auto-reset and I²C default, plus open CAD files. Its ~40 mA is an **average, not a maximum**, so M2b is **not** claimed gone until the full-on current is confirmed. The change set is in `proposals/PROPOSAL-OLED-938-J9-CASE.md` (proposal only). The text below is the earlier provisional recommendation, kept for the record.
+
+### Earlier recommendation (superseded)
 
 **Waveshare 1.3 inch OLED (B), SH1106, run on I²C at 3.3 V.**
 - It has the lowest documented full-on current of the readable 1.3 in modules (~29 mA, MFR).

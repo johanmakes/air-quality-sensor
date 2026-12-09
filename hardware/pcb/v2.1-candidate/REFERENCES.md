@@ -44,6 +44,7 @@ The earlier registers stay valid for what they cite:
 | S25 | **Espressif ESP32-S3 Series Datasheet v2.2** (documentation.espressif.com) | Tables 5-5, 5-6 | INL ±8 / DNL ±4 LSB (100 nF, DC, 25 °C, Wi-Fi off); total error after HW+SW calibration ATTEN0–3 ±5/±6/±10/±50 mV (0–850/1100/1600/2900 mV) |
 | S26 | **Waveshare wikis: 2.42inch OLED Module; 0.96inch OLED Module (FAQ currents); 1.3inch OLED (B) product page** | specs, FAQ | 2.42 in ~196 mA full on; 1.51 in ~171 mA; 1.3 in ~29 mA; 0.96 in ~25 mA (all at 3.3 V, "about"); 1.3 (B) SH1106, 40.5 × 37.5 mm, SPI/I²C |
 | S27 | **Adafruit product 938** (1.3" 128×64 OLED) | description, technical details | SSD1306; 3.3 V regulator + level shifting; I²C default; "~40 mA on average" / "~25 mA"; PCB 35.6 × 33 mm |
+| S28 | **Adafruit Eagle design files** for #938, `Adafruit 1.3in 128x64 OLED STEMMA QT.sch/.brd`, github.com/adafruit/Adafruit-1.3inch-128x64-Mono-OLED-PCB (CC BY-SA) | schematic nets, board outline, holes, header, panel package | AP2112K-3.3, APX803, BSS138 shifters, 10 k pull-ups, BS1/SA0 straps; PCB 35.56 × 33.02 mm; holes 2.5 mm at 30.48 × 27.94; JP2 8 pins; active 29.4 × 14.7 mm (tDocu) |
 
 ## Not obtained (UNKNOWN)
 
