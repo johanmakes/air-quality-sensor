@@ -8,6 +8,7 @@
   C-4 Start-up: v2.0 section 9 reused the v1.4 path resistance (with Q2/Q5) for the v2.0 path. Recomputed here for the v2.1 path (section 7).
   C-5 Boost current limit: v2.0 never checked whether the boost can deliver the M2 peak. TPS610333 valley limit 1.55 A min is DS only at VIN 3.6 V; section 3 shows the margin and what is UNKNOWN.
   C-6 Load budget: buzzer now uses the PUI product-page figure (MFR), M4 recomputed at 5.0 V; new mode M2b uses 196 mA OLED full-on (Waveshare 2.42in module, MFR) - the old 20-60 mA OLED ASSUME was likely far too low. PMS in-rush stays UNKNOWN.
+  C-8 (v2.1 self-correction) U4 headroom was first computed with the CELL voltage as U4 VIN. The real VIN is the BAT node after about 0.24 ohm of path resistance; section 3 now uses it. Headroom dropped from +20 % to +3 % (M2, 3.0 V cell); M2b is negative below about a 3.4 V cell.
   C-7 v1.4 calc_v14.py / cutoff.py model the TL431 cut-off and the 715k/100k divider. Both are removed in v2.1, so those scripts no longer describe the candidate (kept unchanged in the v1.4 zip).
 
 ==============================================================================
@@ -45,14 +46,21 @@ Light load: PWM forced, so the 4.93-5.07 V bound applies at all loads (DS); ligh
 ==============================================================================
 3. CAN U4 DELIVER M2 / M2b? (DS SLVSGI6D sec 8.3.4 Eq.2: IOUT = (1-D)(ILIM + dI/2))
 ==============================================================================
-  VIN 3.0 V eta 0.85: IOUT(LC) 0.89-1.01 A vs M2 0.745 A (+20 % worst), M2b 0.881 A (+1 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
-  VIN 3.0 V eta 0.90: IOUT(LC) 0.94-1.06 A vs M2 0.745 A (+26 % worst), M2b 0.881 A (+6 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
-  VIN 3.3 V eta 0.85: IOUT(LC) 0.98-1.11 A vs M2 0.745 A (+31 % worst), M2b 0.881 A (+11 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
-  VIN 3.3 V eta 0.90: IOUT(LC) 1.03-1.16 A vs M2 0.745 A (+38 % worst), M2b 0.881 A (+17 %)  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)
-  VIN 3.6 V eta 0.85: IOUT(LC) 1.06-1.20 A vs M2 0.745 A (+43 % worst), M2b 0.881 A (+21 %)
-  VIN 3.6 V eta 0.90: IOUT(LC) 1.11-1.25 A vs M2 0.745 A (+49 % worst), M2b 0.881 A (+26 %)
-  Battery low-voltage cut-off below 3.0 V (firmware shut-down / PCM) is required for these numbers;
-  firmware is NOT a protection, it only keeps the device inside the analysed range.
+  M2  cell 3.0 V: Ibat 1.71 A, BAT node 2.59 V, U4 capability 0.77 A vs 0.745 A -> margin +3 %
+  M2  cell 3.2 V: Ibat 1.57 A, BAT node 2.83 V, U4 capability 0.84 A vs 0.745 A -> margin +13 %
+  M2  cell 3.3 V: Ibat 1.51 A, BAT node 2.94 V, U4 capability 0.87 A vs 0.745 A -> margin +17 %
+  M2  cell 3.5 V: Ibat 1.40 A, BAT node 3.17 V, U4 capability 0.94 A vs 0.745 A -> margin +26 %
+  M2  cell 3.7 V: Ibat 1.31 A, BAT node 3.39 V, U4 capability 1.00 A vs 0.745 A -> margin +35 %
+  M2b cell 3.0 V: Ibat 2.10 A, BAT node 2.50 V, U4 capability 0.74 A vs 0.881 A -> margin -16 %
+  M2b cell 3.2 V: Ibat 1.91 A, BAT node 2.75 V, U4 capability 0.81 A vs 0.881 A -> margin -8 %
+  M2b cell 3.3 V: Ibat 1.84 A, BAT node 2.86 V, U4 capability 0.85 A vs 0.881 A -> margin -3 %
+  M2b cell 3.5 V: Ibat 1.70 A, BAT node 3.10 V, U4 capability 0.92 A vs 0.881 A -> margin +4 %
+  M2b cell 3.7 V: Ibat 1.58 A, BAT node 3.32 V, U4 capability 0.99 A vs 0.881 A -> margin +12 %
+  ILIM 1.55 A min and fSW 2.0-2.8 MHz are DS values at VIN 3.6 V only; at a 2.5-3.4 V BAT node: UNKNOWN (ASSUME same)
+  eta 0.85 ASSUME (DS curves typical). Negative margin = 5V falls below regulation (P2 brown-out), not over-voltage.
+  Result: M2 has +3 % at a 3.0 V cell; M2b (OLED full-on) has NEGATIVE margin below about a 3.4 V cell.
+  Firmware low-battery cut-off from VBAT_ADC (which measures the BAT node) keeps the device inside the
+  analysed range but is an operating limit, not protection.
 
 ==============================================================================
 4. FAULT: FB-to-VIN connection opens (single fault, P1)

@@ -107,6 +107,11 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Fix (planned):** pick a screen module with a published current, and keep the lit area small.
 - **Lesson:** every load in a power budget needs a source. A guess should be labelled as a guess and checked first.
 
+### I used the wrong voltage for the boost chip's input
+- **Problem:** I worked out how much current the boost chip can deliver using the battery's own voltage. But the chip sees the battery voltage minus the drop across the battery's protection, the charger, the wires, the fuse and the switch (about 0.24 Ω). At 1.7–2.1 A that drop is 0.4–0.5 V.
+- **Fix:** recalculated. The headroom at a low battery fell from +20 % to +3 %. With the screen fully lit, the boost can't keep up below about 3.4 V on the battery, so the 5 V rail would sag.
+- **Lesson:** use the voltage at the chip's own pin, under load. The next version has to cut the peak load or the path resistance, or use a stronger boost.
+
 ### The schematic notes still described the old board
 - **Problem:** after the power changes, the schematic's text notes still said "leave the charger's battery socket empty". That is the opposite of the new design.
 - **Fix:** regenerated the notes and title block for v2.1.

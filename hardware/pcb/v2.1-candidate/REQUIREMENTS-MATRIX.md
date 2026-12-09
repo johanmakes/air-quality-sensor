@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | P1a | DS limit check | U4 4.93–5.07 V (DS S1), FB/MODE/EN to VIN (CAD) | **Met on paper** (steady state) | Load-step overshoot not specified (plots only); needs supervised measurement |
 | P1b | Fault analysis | FAULT-ANALYSIS F-1 | **NOT MET** | FB-open behaviour UNKNOWN; no proven OV barrier (C2 unresolved) |
-| P2 | CALC | U4 ≥ 4.93 V while inside the current limit; M2 within capability by +20 % | **Met on paper if** ILIM holds at 3.0 V | ILIM at 3.0 V UNKNOWN; transient dips UNKNOWN |
+| P2 | CALC | U4 ≥ 4.93 V while inside the current limit; M2 within capability by only +3 % at a 3.0 V cell; **M2b exceeds it below about a 3.4 V cell** | **NOT MET for M2b**; M2 marginal | ILIM at 3.0 V UNKNOWN; transient dips UNKNOWN |
 | P3 | CALC | SGM VIN 3.86 V, output 3.68 V at 440 mA (margin +0.38 V to 3.3 V) | **Met on paper, UNVERIFIED** | XIAO diode drop and SGM efficiency ASSUME; SGM6029 variant (0.6 A or 1 A) UNKNOWN vs 576 mA M2b peak |
 | P4a | CAD inspection | No battery connector on the board; J2.1 not connected; pack on the #4755 JST | **Met (CAD)** | Module wiring as in Adafruit's schematic (MFR), not inspected physically |
 | P4b | DS + MFR | Pack on the BQ24074 → pre-charge path exists | **Path defined**; release behaviour UNKNOWN | PCM data |

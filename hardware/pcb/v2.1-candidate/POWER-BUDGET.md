@@ -46,9 +46,7 @@ The changes from v2.0 are small:
 | U4 output | 4.93–5.07 V | DS |
 | U4 efficiency | 0.85–0.92 | ASSUME (DS curves typical) |
 | Path resistance, pack to U4 (excluding the cell) | about 237 mΩ | mostly ASSUME (F1 47.3 mΩ DS) |
-| U4 capability at 3.0 V cell | 0.89–1.06 A | CALC, assumes the 1.55 A valley min holds at 3.0 V (**UNKNOWN**) |
-| U4 capability at 3.6 V | 1.06–1.25 A | CALC from DS |
-| **M2b headroom at 3.0 V cell** | **+1 % to +6 %** (0.89–0.94 A worst vs 0.881 A) | CALC, the same ILIM ASSUME. **Effectively no margin.** |
+| U4 VIN | the **BAT node** = cell − I × 0.237 Ω (path drop) | CALC (corrected 9 Dec; the first issue wrongly used the cell voltage) |
 
 **Battery current (CALC):**
 
@@ -69,6 +67,17 @@ The changes from v2.0 are small:
 - Moving the OLED to a separately limited supply.
 
 A firmware limit (never all pixels on, stagger TX, LED and buzzer) reduces stress but is **not** protection (P8).
+
+**U4 headroom, corrected (CALC, η 0.85 ASSUME, ILIM 1.55 A min ASSUME valid below 3.6 V):**
+
+| Cell | M2 (745 mA): BAT node → U4 capability → margin | M2b (881 mA): BAT node → capability → margin |
+|---|---|---|
+| 3.0 V | 2.59 V → 0.77 A → **+3 %** | 2.50 V → 0.74 A → **−16 %** |
+| 3.3 V | 2.94 V → 0.87 A → +17 % | 2.86 V → 0.85 A → **−3 %** |
+| 3.5 V | 3.17 V → 0.94 A → +26 % | 3.10 V → 0.92 A → +4 % |
+| 3.7 V | 3.39 V → 1.00 A → +35 % | 3.32 V → 0.99 A → +12 % |
+
+**M2b exceeds U4's capability below about a 3.4 V cell.** M2 has only +3 % at a 3.0 V cell. When capability is exceeded, 5V sags (brown-out, P2), not over-voltage.
 
 ## 4. Thermal (CALC, ASSUME on loss split)
 

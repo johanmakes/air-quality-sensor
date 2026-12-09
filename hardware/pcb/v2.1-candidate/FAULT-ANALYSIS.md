@@ -37,11 +37,11 @@ Every battery-current path passes through **PCM → BQ24074 → F1**. USB chargi
 |---|---|---|---|---|
 | M1 continuous | 264 mA | 0.50–0.55 A | 0.40–0.44 A | 4.93–5.07 V (DS) |
 | M2 worst peak | 745 mA | 1.56–1.71 A | 1.20–1.31 A | 4.93–5.07 V + transient (UNKNOWN) |
-| **M2b** (OLED full-on 196 mA, MFR) | 881 mA | **1.91–2.10 A** | 1.45–1.58 A | U4 at its limit at 3.0 V (+1–6 %): if exceeded, 5V sags (P2) |
+| **M2b** (OLED full-on 196 mA, MFR) | 881 mA | **1.91–2.10 A** | 1.45–1.58 A | **Exceeds U4 capability below about a 3.4 V cell** (−16 % at 3.0 V, CALC): 5V sags (P2) |
 | M3 | 645 mA | 1.32–1.45 A | 1.03–1.12 A | same |
 | M4 low power | 89 mA | 0.17–0.18 A | 0.13–0.14 A | same |
 
-The U4 current capability at a 3.0 V cell is 0.89–1.06 A vs M2 0.745 A (+20 % worst), **only if the 1.55 A valley minimum also holds at 3.0 V** (DS gives it at 3.6 V only).
+U4's input is the BAT node, not the cell: at M2 and a 3.0 V cell it is about 2.59 V, which gives a capability of 0.77 A vs 0.745 A (**+3 %**). M2b has negative margin below about a 3.4 V cell. Both rest on the 1.55 A valley minimum also holding below 3.6 V (DS gives it at 3.6 V only). Corrected 9 Dec: the first issue used the cell voltage.
 
 ## 3. Start-up
 

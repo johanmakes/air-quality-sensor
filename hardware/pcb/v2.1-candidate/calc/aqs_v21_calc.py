@@ -38,6 +38,9 @@ for c in [
     "C-6 Load budget: buzzer now uses the PUI product-page figure (MFR), M4 recomputed at 5.0 V;"
     " new mode M2b uses 196 mA OLED full-on (Waveshare 2.42in module, MFR) - the old 20-60 mA OLED"
     " ASSUME was likely far too low. PMS in-rush stays UNKNOWN.",
+    "C-8 (v2.1 self-correction) U4 headroom was first computed with the CELL voltage as U4 VIN. The real VIN"
+    " is the BAT node after about 0.24 ohm of path resistance; section 3 now uses it. Headroom dropped from"
+    " +20 % to +3 % (M2, 3.0 V cell); M2b is negative below about a 3.4 V cell.",
     "C-7 v1.4 calc_v14.py / cutoff.py model the TL431 cut-off and the 715k/100k divider. Both are removed"
     " in v2.1, so those scripts no longer describe the candidate (kept unchanged in the v1.4 zip).",
 ]:
@@ -114,20 +117,35 @@ for k, v in MODES.items():
 h("3. CAN U4 DELIVER M2 / M2b? (DS SLVSGI6D sec 8.3.4 Eq.2: IOUT = (1-D)(ILIM + dI/2))")
 M2 = MODES["M2 worst peak (TX + LED white + buzzer + PMS start)"]
 M2B = MODES["M2b M2 with OLED full-on (196 mA, MFR Waveshare)"]
-for vin in (3.0, 3.3, 3.6):
-    for eta in (0.85, 0.90):
-        d = 1 - vin * eta / VO_MAX
-        rows = []
-        for L in L_RANGE:
-            for f in FSW:
-                di = vin * d / (L * f)
-                rows.append((1 - d) * (ILIM_V[0] + di / 2))
-        lo, hi = min(rows), max(rows)
-        note = "" if vin == 3.6 else "  <- ILIM min at this VIN is UNKNOWN (ASSUME 1.55 A)"
-        print(f"  VIN {vin:.1f} V eta {eta:.2f}: IOUT(LC) {lo:.2f}-{hi:.2f} A vs M2 {M2:.3f} A"
-              f" ({(lo/M2-1)*100:+.0f} % worst), M2b {M2B:.3f} A ({(lo/M2B-1)*100:+.0f} %){note}")
-print("  Battery low-voltage cut-off below 3.0 V (firmware shut-down / PCM) is required for these numbers;")
-print("  firmware is NOT a protection, it only keeps the device inside the analysed range.")
+# CORRECTION (Dec 9, after v2.1 first issue): U4's VIN is the BAT node, i.e. the cell voltage MINUS the
+# drop across PCM + BQ24074 FET + wiring + F1 + switch at the battery current. The first v2.1 issue used
+# the cell voltage as VIN and over-stated the headroom. Path resistance from section 5 (mostly ASSUME).
+_R = 0.0473 + 0.050 + 0.020 + 0.060 + 0.060
+
+
+def _ibat(p_in, vcell, r):
+    d = vcell ** 2 - 4 * r * p_in
+    return float("nan") if d < 0 else (vcell - math.sqrt(d)) / (2 * r)
+
+
+def _cap(vin, eta):
+    d = 1 - vin * eta / VO_MAX
+    return min((1 - d) * (ILIM_V[0] + vin * d / (L * f) / 2) for L in L_RANGE for f in FSW)
+
+
+for name, load in (("M2", M2), ("M2b", M2B)):
+    for vc in (3.0, 3.2, 3.3, 3.5, 3.7):
+        eta = 0.85
+        i = _ibat(VO_MAX * load / eta, vc, _R)
+        vb = vc - i * _R
+        c = _cap(vb, eta)
+        print(f"  {name:3s} cell {vc:.1f} V: Ibat {i:.2f} A, BAT node {vb:.2f} V, U4 capability {c:.2f} A vs"
+              f" {load:.3f} A -> margin {(c/load-1)*100:+.0f} %")
+print("  ILIM 1.55 A min and fSW 2.0-2.8 MHz are DS values at VIN 3.6 V only; at a 2.5-3.4 V BAT node: UNKNOWN (ASSUME same)")
+print("  eta 0.85 ASSUME (DS curves typical). Negative margin = 5V falls below regulation (P2 brown-out), not over-voltage.")
+print("  Result: M2 has +3 % at a 3.0 V cell; M2b (OLED full-on) has NEGATIVE margin below about a 3.4 V cell.")
+print("  Firmware low-battery cut-off from VBAT_ADC (which measures the BAT node) keeps the device inside the")
+print("  analysed range but is an operating limit, not protection.")
 
 # ---------------------------------------------------------------------------
 h("4. FAULT: FB-to-VIN connection opens (single fault, P1)")
