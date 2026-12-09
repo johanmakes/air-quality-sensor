@@ -160,6 +160,13 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - The boost chip's feedback link runs under the chip between two ground pads, so a solder bridge there is possible. The next board must route it outward (listed in `V2.2-REQUIREMENTS.md`).
 - I removed the board's reverse-battery protection. The battery is keyed and should stay inside the case, but that isn't a protection circuit.
 
+### Why I'm moving to a store-bought power bank (Dec 9)
+- **Problem:** after many paper reviews, my own battery, charger and boost section still had four must-fix problems (over-voltage if one joint fails, battery reading backup, boost layout, charging temperature) and no part that closes the first one with a guaranteed spec.
+- **Why:** building a safe lithium power system means proving every fault case, and the parts I can get don't publish the numbers needed.
+- **Fix (proposal only):** power the board from a certified USB power bank through a USB-C input on my board, and remove the battery, charger and boost. See `hardware/pcb/proposals/usb-power/`. Nothing has been redesigned yet.
+- **New things to check:** the bank must hold its voltage under load (my calculation shows the 5 V can sag below 4.5 V with a long cable), must not switch off at low current, and the cable needs strain relief.
+- **Lesson:** sometimes the safest design is to use a finished, certified product for the risky part.
+
 ## Case
 
 | Version | Problem | Why | Fix |

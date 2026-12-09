@@ -1,0 +1,11 @@
+Board 5V source: USB bank, VBUS 4.75-5.25 V at the source (USB 2.0 spec, not re-read: ASSUME)
+M1 all on: 3V3 136 mA; 5V current 266 mA at 5.00 V, 279 mA at worst; board 5V worst 4.62 V (bank 4.75 V, R 0.45 ohm); best-case drop 0.04 V
+M2 peak: 3V3 420 mA; 5V current 718 mA at 5.00 V, 793 mA at worst; board 5V worst 4.39 V (bank 4.75 V, R 0.45 ohm); best-case drop 0.11 V
+M1 power at 5 V: 1.33 W
+  bank 5000 mAh (3.7 V cell rating) x 0.80 (ASSUME) = 14.8 Wh -> M1 11.1 h
+  bank 5000 mAh (3.7 V cell rating) x 0.90 (ASSUME) = 16.7 Wh -> M1 12.5 h
+  bank 10000 mAh (3.7 V cell rating) x 0.80 (ASSUME) = 29.6 Wh -> M1 22.2 h
+  bank 10000 mAh (3.7 V cell rating) x 0.90 (ASSUME) = 33.3 Wh -> M1 25.0 h
+  bank 20000 mAh (3.7 V cell rating) x 0.80 (ASSUME) = 59.2 Wh -> M1 44.5 h
+  bank 20000 mAh (3.7 V cell rating) x 0.90 (ASSUME) = 66.6 Wh -> M1 50.0 h
+M4 low-power mode (v2.1 calc): about 89 mA at 5 V -> below many banks' auto-off thresholds? UNKNOWN per bank
