@@ -130,6 +130,7 @@ images/                    pictures used in this README
 ## Credits
 
 - Designed by Johan ([@johanmakes](https://github.com/johanmakes))
+- I used AI tools as a guide while building this: to explain concepts, compare parts, help generate and check design files, and review my designs. I made the design decisions and am responsible for the result
 - Thanks to the students and teacher in Lynwood who shared what they need
 
 ## License
