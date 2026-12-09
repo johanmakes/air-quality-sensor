@@ -145,6 +145,14 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - If the boost chip's feedback pin loses its connection, 5V could reach about 6 V. Two parts are rated 5.5 V. No protection part guarantees a fast enough reaction at 5 V, so this stays open.
   - **Why it is still open (Dec 9):** I compared nine ways to stop it (over-voltage switches, crowbar, LDO, a different boost chip, shutting the boost off). Every datasheet gives the reaction time only as a typical value or at a different voltage, so none of them is guaranteed fast enough here. See `hardware/pcb/v2.1-candidate/P1B-OV-OPTIONS.md`.
   - **Lesson:** a protection part is only proven when its datasheet guarantees the timing at your voltage. "Typical 1 µs" is not a guarantee.
+  - **Decision (Dec 9):** this is now a must-fix for the next board (v2.2). I am not treating it as an acceptable risk for a prototype, and the board is not to be powered.
+  - **What the boost chip's datasheet says:** the feedback pin must be tied to the input for 5 V. It does not say what happens if that joint breaks, or if solder bridges it to the ground pin next to it. My trace runs under the chip between two ground pads, about 0.2 mm away. A next-board idea is to route it outward instead.
+
+### Screen header labelled "nc" on pins that are connected
+- **Problem:** the silkscreen said "nc" on J9 pins 5–7, but those pins are wired (screen reset and ground).
+- **Why:** I meant "no wire to the screen", but "nc" normally means "not connected".
+- **Fix:** changed the three labels to "--". Text only; the copper did not change.
+- **Lesson:** use labels that mean the same thing to everyone who reads the board.
 - The charger module doesn't check battery temperature, and its safety timers are off.
 - I removed the board's reverse-battery protection. The battery is keyed and should stay inside the case, but that isn't a protection circuit.
 

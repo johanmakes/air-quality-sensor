@@ -8,7 +8,7 @@ I don't have a teacher or engineer available to review this design. That does no
 
 | ID | Item | Why it matters | How to close |
 |---|---|---|---|
-| M-1 | TPS610333 behaviour with the FB pin open | Decides whether F-1 drives 5V to OVP (P1b) | Ask TI (E2E forum); or add an independent OV disconnect (C2) so it no longer matters |
+| M-1 | TPS610333 behaviour with the FB pin open | Decides whether F-1 drives 5V to OVP (P1b) | Ask TI (E2E forum); or add an independent OV disconnect (C2) so it no longer matters SLVSGI6D re-read; FB-open, FB-to-GND and OVP delay are **not stated** (`P1B-TPS610333-FB-OVP.md`); E2E draft unposted |
 | M-2 | TPS610333 valley current limit at VIN 3.0–4.2 V | M2/M2b headroom (+1–20 %) rests on it | TI E2E; or raise the low-battery cut-off; or cut the peak load |
 | M-3 | SK6812 Opsco B/1 corner mapping, independently re-read from the drawing | A wrong corner swaps GND and VDD | A second person reads the drawing image and compares it with `aqs.pretty/LED_SK6812_OPSCO_B1_PLCC4_5.0x5.0mm.kicad_mod` |
 | M-4 | TI Fig 9-12 (TPS61033 layout example), compared with `boost_layout.py` (L-1) | Layout quality of the hot loop | View the figure; compare |
@@ -33,7 +33,7 @@ I don't have a teacher or engineer available to review this design. That does no
 
 ## B. Physical validation that a design like this needs
 
-These are **not instructions to do them now**. They are the measurements a qualified person would make on a reviewed prototype, with a current-limited bench supply in place of the battery and with no fault injection.
+These are **not instructions and not a plan**. No qualified reviewer is available and no power-up is recommended (P1b NOT MET). They list the measurements a design like this would eventually need on a reviewed prototype, with a current-limited bench supply in place of the battery and with no fault injection.
 
 | ID | What | Why |
 |---|---|---|
