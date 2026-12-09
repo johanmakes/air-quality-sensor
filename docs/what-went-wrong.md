@@ -124,6 +124,12 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Fix:** no board change. The firmware checks *before* turning on a big load, using a reading taken while only the sensors run. The limit is 3.6 V, or 3.7 V if the load during the reading is unknown. I also wrote down that if the lower divider resistor breaks, the reading goes high and nothing notices.
 - **Lesson:** a measurement needs its own error budget, and what a sensor is told to watch can matter as much as the number.
 
+### The big screen uses more power than everything else in a burst
+- **Problem:** the 2.42 inch OLED draws about 196 mA with every pixel lit (Waveshare's own figure). That is more than the Wi-Fi radio's average and forced a rule that the screen must never be mostly lit. Also, if the lower battery-sense resistor ever breaks, the battery reading goes high and the low-battery check never trips.
+- **Why:** I picked the screen for size before I checked its current, and I only checked the battery-sense circuit for the normal case, not for a broken part.
+- **Fix:** nothing changed on the board yet. I compared smaller screens with published currents: a 1.3 inch module is about 29 mA fully lit, which would remove the worst-case load completely. The broken-resistor case is written down as an open risk, with two ways to add a second, independent battery reading.
+- **Lesson:** check a part's worst-case current before choosing it for looks, and ask "what does this read if a part breaks?" for every sensor.
+
 ### The schematic notes still described the old board
 - **Problem:** after the power changes, the schematic's text notes still said "leave the charger's battery socket empty". That is the opposite of the new design.
 - **Fix:** regenerated the notes and title block for v2.1.

@@ -256,6 +256,27 @@ It measures the BAT node (U4 VIN), after the whole R_path drop - not the cell.
   TPS610333 ILIM below 3.6 V UNPROVEN.
 
 ==============================================================================
+5f. ROUND 9: DISPLAY CANDIDATES - 3V3 RAIL AND FULL BUDGET (documentation only; CAD unchanged)
+==============================================================================
+Full-on current = all pixels lit at 3.3 V; manufacturer 'about' figures (MFR, typical, no guaranteed max).
+  module                                       OLED  3V3 pk   5V pk | zero-margin BAT | cell needed (R nom / high) | Ibat at that point | F1 % of 1.5 A
+  Waveshare 2.42in SSD1309 (current CAD)      196mA   576mA   881mA | 2.97 V          | 3.49 / 3.91 V            | 1.77 A            | 118 %
+      source: MFR Waveshare wiki FAQ: ~196 mA full on / 7.3 mA off
+  Waveshare 1.51in transparent                171mA   551mA   856mA | 2.88 V          | 3.41 / 3.82 V            | 1.77 A            | 118 %
+      source: MFR Waveshare FAQ: ~171 mA full on
+  Adafruit #938 1.3in SSD1306                  40mA   420mA   725mA | 2.45 V          | 2.97 / 3.39 V            | 1.76 A            | 118 %
+      source: MFR Adafruit: ~40 mA 'on average' (also '~25 mA'); full-on NOT stated
+  Waveshare 1.3in OLED (B) SH1106              29mA   409mA   714mA | 2.42 V          | 2.94 / 3.35 V            | 1.76 A            | 118 %
+      source: MFR Waveshare FAQ '1.3inch OLED' ~29 mA full on (mapping to (B) ASSUME)
+  Waveshare 0.96in SSD1315                     25mA   405mA   710mA | 2.40 V          | 2.92 / 3.34 V            | 1.76 A            | 118 %
+      source: MFR Waveshare FAQ: ~25 mA full on / 1.5 mA off
+  Columns: M2 peak (TX + LED white + buzzer + PMS start) with the OLED fully lit. 3V3 pk vs XIAO SGM6029
+  0.6 A or 1 A variant (UNKNOWN). eta 0.85 ASSUME; ILIM below 3.6 V UNPROVEN; F1 NOT COORDINATED.
+  With a <= 40 mA module, full-on is BELOW the 60 mA OLED peak already assumed in M2, so 'M2b' disappears:
+  the worst case becomes M2 itself (or slightly lower). The OLED <= 30 % rule would no longer be needed
+  for current (keep it for burn-in/lifetime if wanted).
+
+==============================================================================
 6. WHY B2 (LP38692MP-5.0 after a 5.135-5.42 V boost) WAS DROPPED
 ==============================================================================
   250 mA: dropout linear 0.217 V, 0.8 ohm model 0.200 V, 1 ohm model 0.250 V -> 5V min 4.92 / 4.93 / 4.88 V

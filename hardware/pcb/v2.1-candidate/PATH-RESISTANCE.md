@@ -1,4 +1,4 @@
-# Battery-to-U4 path resistance, battery measurement and low-battery thresholds (rounds 7–8)
+# Battery-to-U4 path resistance, battery measurement and low-battery thresholds (rounds 7–9)
 
 **ENGINEERING CANDIDATE — NOT APPROVED FOR MANUFACTURING OR POWER-UP**
 
@@ -134,7 +134,16 @@ BAT ──R1 100 k──┬── VBAT_ADC ──► XIAO D1 = GPIO2 = ADC1_CH1
 
 ### 6.2 ADC accuracy (Espressif)
 
-- **DS:** ESP32-S3-PICO-1 datasheet v1.1, Table 3-6 "ADC Calibration Results". This is an Espressif document for the same ESP32-S3 die; the current ESP32-S3 chip datasheet was not re-read. Total error for ATTEN3 (0–2900 mV) is **±50 mV**. The table states no temperature, supply or Wi-Fi conditions.
+- **DS (round 9, chip datasheet):** ESP32-S3 Series Datasheet v2.2, Table 5-6 "ADC Calibration Results". Total error **after hardware and software calibration**, ATTEN3 (0–2900 mV): **±50 mV**. The same values appear in ESP32-S3-PICO-1 v1.1 Table 3-6. Table 5-6 states no temperature, supply or Wi-Fi conditions.
+- **Do the conditions apply to our circuit?**
+
+  | Condition | Our circuit | Applies? |
+  |---|---|---|
+  | ATTEN3, input inside 0–2900 mV | 1.5–2.1 V at the pin | Yes (CAD/CALC) |
+  | "After hardware and software calibration" | Only if firmware uses the ESP-IDF curve-fitting calibration and the eFuse data is present | Firmware requirement |
+  | 100 nF on the pin, DC input (Table 5-5) | C3 100 nF; a slow-moving DC signal | Yes |
+  | 25 °C, Wi-Fi off (Table 5-5 INL/DNL) | 0–45 °C, Wi-Fi on | **No.** The out-of-condition error is UNKNOWN. This is why the ±25 mV ASSUME term stays. |
+  | Source impedance | 50 kΩ Thevenin, buffered by 100 nF | Not stated in the DS. ASSUME OK because of C3; unverified. |
 - **DS:** Table 3-5 gives DNL ±4 LSB and INL ±8 LSB at 25 °C, Wi-Fi off, with 100 nF on the pin.
 - **UNKNOWN:** error over 0–45 °C, over supply and with Wi-Fi on. ASSUME an extra ±25 mV at the pin until it is measured.
 - **ESP-IDF:** the chip reference varies 1000–1200 mV, so the eFuse curve-fitting calibration must be used. Espressif suggests a 100 nF bypass (C3 already does this) and multisampling.
@@ -148,9 +157,9 @@ BAT ──R1 100 k──┬── VBAT_ADC ──► XIAO D1 = GPIO2 = ADC1_CH1
 | Pin leakage × 50 k | ±5 mV | ASSUME |
 | **Subtotal** | **±148 mV** | |
 | Temperature, supply, Wi-Fi | ±50 mV | ASSUME |
-| **Total used** | **±198 mV** | |
+| **Total used** | **±198 mV (PROVISIONAL ESTIMATE)** | |
 
-A one-point bench calibration of each unit against a meter would cut the first two terms. Until then the full error applies.
+**±198 mV is a provisional estimate**, kept as a linear sum. A bench calibration alone is not a reason to switch to RSS. A one-point calibration could later shrink the terms themselves, but only once it has been done and documented.
 
 ### 6.4 Conservative threshold
 
@@ -190,7 +199,32 @@ How much of a BAT-node drop the filtered reading shows (τ 5 ms), by step durati
   - **R2 open:** the pin is pulled toward BAT through 100 k and clamped, so it reads **high**. This is **not fail-safe and not detected.**
   - ADC calibration eFuse missing: the calibration API returns not-supported. Firmware must then disable peak events.
 
-### 6.6 What it cannot do
+### 6.6 Open-R2 failure and a second, independent divider (study only, NOT implemented)
+
+**Failure.** If R2 opens, VBAT_ADC is pulled toward BAT through R1 and clamped at the pin. The reading goes high, so the gate always passes. This is a credible dangerous failure (agreed in review).
+
+**Option: a second divider on a separate ADC1 pin**, with firmware comparing the two readings. Two pins on the same divider would not help.
+
+**Free ADC1 pin (CAD):** none.
+- All 11 XIAO header pins are used.
+- ADC1 is GPIO1–GPIO10. Our map: GPIO1 MICS_ADC, GPIO2 VBAT_ADC, GPIO3 BTN, GPIO4 MICS_HEAT_OFF, GPIO5/6 I2C, GPIO7 PMS_SET, GPIO8 BUZ, GPIO9 LED.
+- The XIAO's back pads (JTAG GPIO39–42) are not ADC pins (ASSUME from the Seeed pinout; not re-read).
+- A second divider therefore needs a pin reassignment or an external converter.
+
+| Route | What it needs | New failure modes |
+|---|---|---|
+| A. Move BTN (GPIO3) or PMS_SET (GPIO7) to a JTAG back pad and use the freed ADC1 pin | Wire to a back pad of a socketed XIAO; CAD change | GPIO3 is a strapping pin (JTAG source; ignored by default eFuse, ASSUME), so a divider on it must not upset boot. A back-pad wire is fragile. Both readings use the **same ADC and reference**, so a reference or calibration error is common-mode and is **not** caught. |
+| B. An external I2C ADC or fuel gauge on the existing I2C bus (part not chosen) | New part with a DS, CAD change | An I2C bus fault removes both the display and the second reading; the part has its own error budget; it adds quiescent current. It is independent of the ESP32 ADC reference. |
+
+**Common to both routes:**
+- Extra drain of about 21 µA for each 200 kΩ divider (CALC).
+- Firmware needs comparison logic. If the readings differ by more than the combined error (about 0.4 V), it should treat that as a fault and allow M1 only. A single open in **either** divider is then detected unless both fail the same way.
+- A different ratio on the second divider (for example 1:3) makes the fault patterns distinguishable.
+- It is still firmware: no gate during a hang. It is not protection.
+
+**Status:** register item M-20. No CAD change until a route is chosen and its new failure modes are reviewed.
+
+### 6.7 What it cannot do
 
 The gate is **load management only**:
 - It does not limit current.

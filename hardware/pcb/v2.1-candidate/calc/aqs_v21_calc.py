@@ -407,6 +407,33 @@ print("  None of this is hardware protection: PCM = over-discharge, BQ24074 + F1
 print("  TPS610333 ILIM below 3.6 V UNPROVEN.")
 
 # ---------------------------------------------------------------------------
+h("5f. ROUND 9: DISPLAY CANDIDATES - 3V3 RAIL AND FULL BUDGET (documentation only; CAD unchanged)")
+print("Full-on current = all pixels lit at 3.3 V; manufacturer 'about' figures (MFR, typical, no guaranteed max).")
+OLEDS = [
+    ("Waveshare 2.42in SSD1309 (current CAD)", 0.196, "MFR Waveshare wiki FAQ: ~196 mA full on / 7.3 mA off"),
+    ("Waveshare 1.51in transparent", 0.171, "MFR Waveshare FAQ: ~171 mA full on"),
+    ("Adafruit #938 1.3in SSD1306", 0.040, "MFR Adafruit: ~40 mA 'on average' (also '~25 mA'); full-on NOT stated"),
+    ("Waveshare 1.3in OLED (B) SH1106", 0.029, "MFR Waveshare FAQ '1.3inch OLED' ~29 mA full on (mapping to (B) ASSUME)"),
+    ("Waveshare 0.96in SSD1315", 0.025, "MFR Waveshare FAQ: ~25 mA full on / 1.5 mA off"),
+]
+print(f"  {'module':42s} {'OLED':>6s} {'3V3 pk':>7s} {'5V pk':>7s} | zero-margin BAT | cell needed (R nom / high) | Ibat at that point | F1 % of 1.5 A")
+for name, io, src in OLEDS:
+    i3p = I3_PK - 0.060 + io
+    ix, _ = xiao_in(i3p, VO_MIN, 0.85, 0.45, 0.60)
+    load = ix + 0.100 + 0.100 + 0.035 + 0.037 + 0.030 + 0.003
+    vbz = vb_min(load)
+    cn = [cell_for_vb(vbz, load, r)[0] for r in RP[1:]]
+    iz = VO_MAX * load / (0.85 * vbz)
+    print(f"  {name:42s} {io*1e3:4.0f}mA {i3p*1e3:5.0f}mA {load*1e3:5.0f}mA | {vbz:.2f} V          |"
+          f" {cn[0]:.2f} / {cn[1]:.2f} V            | {iz:.2f} A            | {iz/1.5*100:.0f} %")
+    print(f"      source: {src}")
+print("  Columns: M2 peak (TX + LED white + buzzer + PMS start) with the OLED fully lit. 3V3 pk vs XIAO SGM6029")
+print("  0.6 A or 1 A variant (UNKNOWN). eta 0.85 ASSUME; ILIM below 3.6 V UNPROVEN; F1 NOT COORDINATED.")
+print("  With a <= 40 mA module, full-on is BELOW the 60 mA OLED peak already assumed in M2, so 'M2b' disappears:")
+print("  the worst case becomes M2 itself (or slightly lower). The OLED <= 30 % rule would no longer be needed")
+print("  for current (keep it for burn-in/lifetime if wanted).")
+
+# ---------------------------------------------------------------------------
 h("6. WHY B2 (LP38692MP-5.0 after a 5.135-5.42 V boost) WAS DROPPED")
 for i in (0.25, 0.50, 0.65):
     lin = 0.100 + (0.800 - 0.100) * (i - 0.1) / 0.9

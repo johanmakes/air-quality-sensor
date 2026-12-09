@@ -41,6 +41,9 @@ The earlier registers stay valid for what they cite:
 | S22 | **NKK "Series CW Miniature Power Rockers"** (Farnell datasheet 1784498) | general specifications | Contact resistance 20 mΩ max (initial/after life not stated); 4 A @ 30 V DC resistive |
 | S23 | **Espressif ESP32-S3-PICO-1 Series Datasheet v1.1 (2024-01-29)**, same ESP32-S3 die (current ESP32-S3 chip datasheet not re-read); also ESP32-S3 Series Datasheet v0.6.1 (2021) Table 17 | Tables 3-5 and 3-6 | DNL ±4 LSB, INL ±8 LSB (25 °C, Wi-Fi off, 100 nF); total error ATTEN3 (0–2900 mV) ±50 mV; ATTEN0–2 ±5/±6/±10 mV |
 | S24 | **ESP-IDF ADC docs (ESP32-S3)**, oneshot/calibration pages | attenuation, calibration | ATTEN DB_12 range 0–3100 mV; reference 1000–1200 mV between chips; curve-fitting eFuse calibration; ADC2 shared with Wi-Fi; 100 nF bypass + multisampling suggested |
+| S25 | **Espressif ESP32-S3 Series Datasheet v2.2** (documentation.espressif.com) | Tables 5-5, 5-6 | INL ±8 / DNL ±4 LSB (100 nF, DC, 25 °C, Wi-Fi off); total error after HW+SW calibration ATTEN0–3 ±5/±6/±10/±50 mV (0–850/1100/1600/2900 mV) |
+| S26 | **Waveshare wikis: 2.42inch OLED Module; 0.96inch OLED Module (FAQ currents); 1.3inch OLED (B) product page** | specs, FAQ | 2.42 in ~196 mA full on; 1.51 in ~171 mA; 1.3 in ~29 mA; 0.96 in ~25 mA (all at 3.3 V, "about"); 1.3 (B) SH1106, 40.5 × 37.5 mm, SPI/I²C |
+| S27 | **Adafruit product 938** (1.3" 128×64 OLED) | description, technical details | SSD1306; 3.3 V regulator + level shifting; I²C default; "~40 mA on average" / "~25 mA"; PCB 35.6 × 33 mm |
 
 ## Not obtained (UNKNOWN)
 
