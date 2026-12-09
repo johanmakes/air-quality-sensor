@@ -1,0 +1,8 @@
+labels: cable CALC (gauge ASSUME); connectors, XIAO VBUS copper, header, traces ASSUME; fuse 0251002 cold DS; load switch TPS22918 RON 52 typ / 59 max 25C DS, 80 high ASSUME (temperature)
+bank 4.75 | low     total via pin14 704 mA (XIAO 399, loads 305); VBUS at XIAO 4.69 V; board 5V loads 4.66 V; SGM6029 VIN 4.09 V
+bank 4.75 | nominal total via pin14 716 mA (XIAO 411, loads 305); VBUS at XIAO 4.56 V; board 5V loads 4.52 V; SGM6029 VIN 3.96 V
+bank 4.75 | high    total via pin14 743 mA (XIAO 438, loads 305); VBUS at XIAO 4.32 V; board 5V loads 4.26 V; SGM6029 VIN 3.72 V
+bank 5.00 | low     total via pin14 680 mA (XIAO 375, loads 305); VBUS at XIAO 4.94 V; board 5V loads 4.91 V; SGM6029 VIN 4.34 V
+bank 5.00 | nominal total via pin14 691 mA (XIAO 386, loads 305); VBUS at XIAO 4.82 V; board 5V loads 4.78 V; SGM6029 VIN 4.22 V
+bank 5.00 | high    total via pin14 714 mA (XIAO 409, loads 305); VBUS at XIAO 4.59 V; board 5V loads 4.53 V; SGM6029 VIN 3.99 V
+SGM6029 (REV.A.1): RDS(on) high side 310 mOhm max at VIN 3.6 V; 3V3 -2 pct = 3.234 V; for regulation VIN >= 3.234 + 0.42*(0.31+0.10 L DCR ASSUME) = 3.41 V
