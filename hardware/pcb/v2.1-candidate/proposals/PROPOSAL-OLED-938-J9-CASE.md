@@ -2,9 +2,9 @@
 
 **ENGINEERING CANDIDATE — NOT APPROVED FOR MANUFACTURING OR POWER-UP**
 
-**Status (9 Dec): APPLIED in part.** Applied: the J9 silkscreen and notes (CH-16) and case v3.3 (`/mnt/project-files/case/v3.3/`). Not applied: copper, BOM, firmware, v1.4. Original status line:
+**Status: APPLIED in part.** Applied: the J9 silkscreen and notes (CH-16) and case v3.3 (`/mnt/project-files/case/v3.3/`). Not applied: copper, BOM, firmware, v1.4. Original status line:
 
-**Status: PROPOSAL ONLY.** The PCB, BOM, firmware and case files are **not** modified. The module choice (Adafruit #938 over the Waveshare 1.3 (B)) was agreed in review. This change set is applied only after it is reviewed and agreed.
+**Status: PROPOSAL ONLY.** The PCB, BOM, firmware and case files are **not** modified. The review agreed the module choice (Adafruit #938 over the Waveshare 1.3 (B)) and asked for this change set. It is applied only after a second review of this document.
 
 Labels: DS / MFR / CAD / CALC / ASSUME / UNKNOWN. Nothing here is TEST.
 
@@ -122,3 +122,18 @@ Drawing: `OLED-938-cutout-drawing.svg` / `.png` (dimensions from Adafruit Eagle 
    - **Physical orientation:** pin 1 is the square pad at the left end (board x 119.65 mm), pins 2–7 run to the right at 2.54 mm pitch, and the labels are printed above the pins (top view).
 2. **Case v3.3 fit check: PRELIMINARY GEOMETRY ONLY.** It was run against simple placeholder blocks. The KiCad board STEP and a real OLED module were not used. It is not evidence of fit.
 3. **ERC-lite does not replace KiCad 8/9 ERC or the JLC DFM check.** Both are still required and not run (M-11, M-12).
+
+## 9. Proposal (NOT applied): J9.5–J9.7 silk "nc" → "--"
+
+| Item | Now | Proposed |
+|---|---|---|
+| J9.5 label (board 129.81, 105.3 mm, F.Silkscreen, rot 90°, same font) | `nc` | `--` |
+| J9.6 label (132.35, 105.3) | `nc` | `--` |
+| J9.7 label (134.89, 105.3) | `nc` | `--` |
+| Board note line 1 | `OLED #938: 4 wires only,` | unchanged |
+| Board note line 2 | `GND VIN SCL SDA by name` | unchanged |
+| `scripts/gen_pcb.py` pinlabels J9 | `"5": "nc", "6": "nc", "7": "nc"` | `"5": "--", "6": "--", "7": "--"` |
+
+- **Why:** "nc" can be read as "not connected", but these pins are live (OLED_RES, GND, GND). "--" only says "no wire here".
+- **No copper or electrical change:** only three F.Silkscreen text strings. Nets, pads, tracks and zones would be untouched. After the change: copper hash check, KiCad 7 DRC and ERC-lite (unchanged netlist).
+- Apply only after review agreement.

@@ -3,7 +3,7 @@
 **ENGINEERING CANDIDATE — NOT APPROVED FOR MANUFACTURING OR POWER-UP.** Analysis and documents only: no PCB, schematic, BOM, firmware or case change. **P1b (FB-open over-voltage) and P6 (no charge-temperature sensing) remain UNRESOLVED.**
 
 **Files consulted:**
-- `scripts/design.py` (in the source zip) (R1, R2, C3, U1 pin map; CAD)
+- `/home/user/aqs21/scripts/design.py` (R1, R2, C3, U1 pin map; CAD)
 - `kicad/aqs.kicad_pcb` (nets; CAD)
 - `UPDATED-BOM.csv` (R1/R2 YAGEO MFR-25FBF52-100K 1 %; C3 TDK FG18X7R1H104KNT06)
 - `PATH-RESISTANCE.md` §6
@@ -28,7 +28,7 @@ BAT ──R1 100k──┬── VBAT_ADC ── XIAO D1 = GPIO2 (ADC1_CH1)
 |---|---|---|
 | DC pin voltage with no clamp | equals BAT (no divider): 3.0–4.5 V | CALC |
 | ESP32-S3 input limit | VIH max = VDD + 0.3 V = 3.6 V at 3.3 V (Table 5-4). There is no separate I/O abs-max row, no injection-current rating and no statement about pad ESD diodes in the excerpt read. | DS / UNKNOWN |
-| Above about 3.6 V | The pin is outside its rated range. If a pad diode to VDD conducts, the current is ≤ (4.5 − 3.3)/100 k = **12 µA** (upper bound, Vf ignored). Whether this harms the pin: **UNKNOWN** (no injection rating). The 100 k limits the energy; the 1 µA–12 µA range is small but not rated. | CALC / UNKNOWN |
+| Above about 3.6 V | The pin is outside its rated range. If a pad diode to VDD conducts, the current is ≤ (4.5 − 3.3)/100 k = **12 µA** (upper bound, Vf ignored). **Review: this CALC does NOT show the pin tolerates the fault.** There is no injection rating, so GPIO2 survival is **UNRESOLVED**, not acceptable. | CALC / UNRESOLVED |
 | ADC reading | ATTEN3 full scale is about 3.1 V (effective range 0–2900 mV calibrated). With the pin at ≥ 3.0 V, the raw value is at or near **full scale (saturated)**. | DS / CALC |
 | Firmware's computed BAT | raw × 2 ≈ **≥ 6.0 V**, while the physical maximum is 4.5 V. **Out of range.** | CALC |
 | BAT 2.5–3.0 V (deep discharge) | computed 5.0–6.0 V: still out of range | CALC |
@@ -79,4 +79,11 @@ Metal-film resistors are assumed to fail mostly open (ASSUME; not from the YAGEO
 
 1. **Keep M-20 as a documented residual risk for the prototype**, but **make option A a firmware requirement** (raw-saturation, > 4.6 V and < 2.5 V → sensor fault → M1 only). This catches the dominant failure modes (open/short). The residual is narrowed to **drift** and firmware failure.
 2. **Make an independent battery measurement (option F) a requirement for the next board revision (v2.2+)**, with a part selected from its datasheet. Until then, a supervised bench check of the VBAT reading against a meter at first power-up (by a qualified person) is listed as validation V-item.
-3. Do not reshuffle pins now.
+3. Do not reshuffle pins now (as agreed earlier).
+
+## 7. Review decisions
+
+- Check A is **mandatory in firmware**. It must fail safe (M1 only, no peaks) on any invalid, saturated or out-of-range reading. It is **fault detection, not protection**.
+- Option F (an independent measurement with its own path and failure analysis) goes on the **v2.2 requirements list**.
+- The GPIO2 electrical stress question under R2-open is **UNRESOLVED**.
+- **M-20 stays OPEN.**

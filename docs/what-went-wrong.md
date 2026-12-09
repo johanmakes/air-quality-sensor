@@ -143,6 +143,8 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 
 ### Still not solved
 - If the boost chip's feedback pin loses its connection, 5V could reach about 6 V. Two parts are rated 5.5 V. No protection part guarantees a fast enough reaction at 5 V, so this stays open.
+  - **Why it is still open (Dec 9):** I compared nine ways to stop it (over-voltage switches, crowbar, LDO, a different boost chip, shutting the boost off). Every datasheet gives the reaction time only as a typical value or at a different voltage, so none of them is guaranteed fast enough here. See `hardware/pcb/v2.1-candidate/P1B-OV-OPTIONS.md`.
+  - **Lesson:** a protection part is only proven when its datasheet guarantees the timing at your voltage. "Typical 1 µs" is not a guarantee.
 - The charger module doesn't check battery temperature, and its safety timers are off.
 - I removed the board's reverse-battery protection. The battery is keyed and should stay inside the case, but that isn't a protection circuit.
 
