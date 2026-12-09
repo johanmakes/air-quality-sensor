@@ -14,7 +14,7 @@ The only change is the screen: the **Adafruit #938 1.3 in OLED** (SSD1306) repla
 | Module thickness | 6.8 mm (guess) | 6.2 mm (Adafruit listing, no header fitted). The FPC bend depth is UNKNOWN. | MFR |
 | Outside size | 98 × 78 × 48 mm | unchanged: 98.1 × 78.3 × 48.3 mm | script output |
 
-- **Fit check:** the script's fit check ran against its placeholder blocks and found 0 clashes. It did not use the KiCad board STEP. This is a geometry check of simple blocks, not proof of fit. **Hold the real module up to a test print** of the top 3 mm of the lid before printing the whole lid.
+- **Fit check (PRELIMINARY GEOMETRY ONLY):** the script's fit check ran against its placeholder blocks and found 0 clashes. It did not use the KiCad board STEP. This is a geometry check of simple blocks, not proof of fit. **Hold the real module up to a test print** of the top 3 mm of the lid before printing the whole lid.
 - **Wiring:** four wires from J9: GND→Gnd, 3V3 (silk "VIN")→Vin, SCL→Clk, SDA→Data. **Never connect Vin to 5 V.** J9 pins 5–7 are not connected. Do not fit the 8-pin header pointing down; use a STEMMA QT cable on a side connector, or wires soldered flat.
 - **Unverified:** the SSD1306 charge pump needs VBAT 3.3–4.2 V by its datasheet, and this module gives it about 3.26–3.29 V. Reliable display operation is **NOT VERIFIED (functional risk)**. The full-on current is UNKNOWN.
 

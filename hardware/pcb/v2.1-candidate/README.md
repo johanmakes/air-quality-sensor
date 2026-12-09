@@ -33,3 +33,4 @@ No Gerbers or assembly files exist for v2.1, on purpose.
 - `PATH-RESISTANCE.md`: battery-to-boost path resistance by element; low-battery thresholds (load management only).
 | `DISPLAY-OPTIONS.md` | Smaller OLED modules, budget per module, provisional recommendation |
 | `proposals/PROPOSAL-OLED-938-J9-CASE.md` + cut-out drawing | Change set for the Adafruit #938 screen (J9 wiring, budget, case window). J9 silk/notes and case v3.3 applied |
+| `M20-R2-OPEN-ANALYSIS.md` | Battery-sense R2-open analysis: range check catches opens; drift is the residual |

@@ -111,3 +111,14 @@ Drawing: `OLED-938-cutout-drawing.svg` / `.png` (dimensions from Adafruit Eagle 
 
 - **M-21:** OLED change (module chosen: #938).
 - **M-22:** #938 full-on and maximum current; AP2112 dropout and minimum VIN; SSD1306 VBAT range; mirror check of the drawing; STEMMA QT cable part.
+
+## 8. Follow-ups (docs only)
+
+1. **The J9 "nc" pins are NOT unconnected nets (CAD).**
+   - J9.5 = OLED_RES (R17 100 k to 3V3, C7 to GND).
+   - J9.6 and J9.7 = GND.
+   - "nc" on the silk means "no wire to the #938". The pins are live. Do not land any #938 wire, especially Vin, on them.
+   - A clearer silk text ("--" or "x") could be a later CAD change; it is not made now.
+   - **Physical orientation:** pin 1 is the square pad at the left end (board x 119.65 mm), pins 2–7 run to the right at 2.54 mm pitch, and the labels are printed above the pins (top view).
+2. **Case v3.3 fit check: PRELIMINARY GEOMETRY ONLY.** It was run against simple placeholder blocks. The KiCad board STEP and a real OLED module were not used. It is not evidence of fit.
+3. **ERC-lite does not replace KiCad 8/9 ERC or the JLC DFM check.** Both are still required and not run (M-11, M-12).
