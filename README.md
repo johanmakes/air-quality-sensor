@@ -7,7 +7,7 @@ A personal engineering project: custom PCB, 3D-printed case and (coming) firmwar
 ![Case on the wall (render)](images/case-on-wall.png)
 
 > **Project status (December 2026): design stage.**
-> - The custom PCB (v1.4) and the 3D-printed case (v3.2) are designed in CAD.
+> - The custom PCB (v1.4) and the 3D-printed case (v3.3) are designed in CAD.
 > - **Nothing has been ordered, built, powered or tested yet.** Every number below comes from datasheets or calculations, not measurements.
 > - The PCB is on an **engineering hold**: a design review found three issues to fix before ordering (see [PCB status](#pcb-status)).
 
@@ -97,6 +97,7 @@ docs/
 hardware/
   pcb/v1.4/                schematic PDF, 3D model (STEP), BOM, Gerbers, JLC files, KiCad source
   pcb/v2.1-candidate/      engineering candidate: reworked power section, analysis, KiCad source (no Gerbers)
+  case/v3.3/               current case (1.3 in screen); v3.2 kept
   case/v3.2/               STEP (for Onshape), STL (for printing), CadQuery source, renders
 images/                    pictures used in this README
 ```
@@ -105,7 +106,7 @@ images/                    pictures used in this README
 
 | Date | Milestone |
 |---|---|
-| Dec 2026 | Interviews done, sensors chosen, PCB v1 → v1.4 and case v1 → v3.2 designed |
+| Dec 2026 | Interviews done, sensors chosen, PCB v1 → v1.4 and case v1 → v3.3 designed |
 | Before ordering | Fix the three review findings, ERC, professional review of the power circuit |
 | Jan 2027 | First working prototype (breadboard version kept as a backup) |
 | Feb 2027 | Second PCB revision if the first board needs fixes; firmware and testing |
@@ -118,7 +119,7 @@ images/                    pictures used in this README
 - [x] Neighborhood interviews and main user
 - [x] Sensor selection
 - [x] Custom PCB design (v1 → v1.4) with design reviews
-- [x] 3D-printed case design (v1 → v3.2)
+- [x] 3D-printed case design (v1 → v3.3)
 - [x] Rework the power section (v2.1 candidate)
 - [ ] Close the v2.1 open items (over-voltage single fault, screen current, charge temperature)
 - [ ] Update the case for the Adafruit #4755 charger

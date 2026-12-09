@@ -2,6 +2,8 @@
 
 **ENGINEERING CANDIDATE — NOT APPROVED FOR MANUFACTURING OR POWER-UP**
 
+**Status (9 Dec): APPLIED in part.** Applied: the J9 silkscreen and notes (CH-16) and case v3.3 (`/mnt/project-files/case/v3.3/`). Not applied: copper, BOM, firmware, v1.4. Original status line:
+
 **Status: PROPOSAL ONLY.** The PCB, BOM, firmware and case files are **not** modified. The module choice (Adafruit #938 over the Waveshare 1.3 (B)) was agreed in review. This change set is applied only after it is reviewed and agreed.
 
 Labels: DS / MFR / CAD / CALC / ASSUME / UNKNOWN. Nothing here is TEST.

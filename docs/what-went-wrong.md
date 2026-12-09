@@ -130,6 +130,12 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Fix:** nothing changed on the board yet. I compared smaller screens with published currents: a 1.3 inch module is about 29 mA fully lit, which would remove the worst-case load completely. The broken-resistor case is written down as an open risk, with two ways to add a second, independent battery reading.
 - **Lesson:** check a part's worst-case current before choosing it for looks, and ask "what does this read if a part breaks?" for every sensor.
 
+### The smaller screen's power supply is just under its chip's minimum
+- **Problem:** I switched to the Adafruit 1.3 inch screen to cut the power use. Its controller's datasheet wants at least 3.3 V on the pin that powers its internal voltage booster. The module's own regulator feeds that pin about 3.26–3.29 V from my 3.3 V rail, and only 3.25–3.35 V even from 5 V.
+- **Why:** the module ties the booster's supply to its regulator output, and the regulator is only ±1.5 % accurate. Adafruit sells it for 3 V systems, but that isn't the same as the chip's datasheet guaranteeing it.
+- **Fix:** I changed only the labels next to the screen connector (now "GND VIN SCL SDA nc nc nc": four wires) and the case window (case v3.3). The board's copper is unchanged. The voltage issue is written down as "not verified, display may be dim or not work". It is not a safety problem.
+- **Lesson:** "works with 3 V" on a product page isn't a spec. Check the chip's datasheet minimum against what the module really supplies.
+
 ### The schematic notes still described the old board
 - **Problem:** after the power changes, the schematic's text notes still said "leave the charger's battery socket empty". That is the opposite of the new design.
 - **Fix:** regenerated the notes and title block for v2.1.
