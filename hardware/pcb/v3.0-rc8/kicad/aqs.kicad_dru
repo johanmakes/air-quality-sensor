@@ -1,0 +1,12 @@
+(version 1)
+# A GND pad with one thermal spoke plus a routed GND trace is still solidly connected.
+(rule "single spoke ok"
+  (condition "A.NetName == '/GND'")
+  (constraint min_resolved_spokes 1))
+
+
+# Round 34: TI RPW0010A land pattern has 0.2 mm gaps between pads (DS SLVSFC9C p.73). Inside U5's courtyard
+# the copper clearance is relaxed to 0.15 mm (JLC-class fabs list 0.1 mm min; to confirm with the chosen fab).
+(rule "RPW0010A fine pitch"
+  (condition "A.intersectsCourtyard('U5') && B.intersectsCourtyard('U5')")
+  (constraint clearance (min 0.15mm)))

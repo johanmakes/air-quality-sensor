@@ -1,0 +1,22 @@
+** Drc report for aqs.kicad_pcb **
+** Created on 2026-12-14T13:47:40 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 2 DRC violations **
+[lib_footprint_mismatch]: Footprint 'TI_RPW0010A_VQFN-HR-10_2x2mm_P0.45mm' does not match copy in library 'aqs'
+    Local override; warning
+    @(133.0000 mm, 162.2000 mm): Footprint U5
+[lib_footprint_mismatch]: Footprint 'R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal' does not match copy in library 'aqs'
+    Local override; warning
+    @(159.6000 mm, 126.0000 mm): Footprint R5
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+
+** End of Report **

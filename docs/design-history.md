@@ -8,6 +8,7 @@ Everything below happened in December 2026. **No version has been built or teste
 - Because of the $70-80 budget and a custom PCB, the plan moved to a **XIAO ESP32-S3**, generic **PMS5003**, **BME680**, and **MiCS-5524** instead of the MQ-2 (much lower heater power). ENS160 was rejected for power and warm-up time.
 - Screen grew from a 1.3 in to a **2.42 in SSD1309 OLED** mounted in the lid. Touch was considered and not used.
 - One button: **MUTE**. Login QR shown once on first boot; hold MUTE 10 s to show it again.
+- **Dec 9 change:** the battery was dropped. The sensor now runs from a USB-C wall charger. The MUTE button and status LED were removed (everything is on the touchscreen and web page), and the screen became a **Waveshare 3.5 in capacitive touch LCD** that covers most of the front. The BME680 became a **BME688** breakout mounted by its own intake vent.
 
 ## PCB versions
 
@@ -23,6 +24,13 @@ Everything below happened in December 2026. **No version has been built or teste
 | v1.4 note | Correction: the #4755 module has its charge safety timers **disabled** (TMR tied to ground) and no battery temperature sensing (fixed 10k on TS) | Found while checking v2.1 |
 | v1.4 review (Dec 9) | **Engineering hold:** boost layout deviates from TI's reference; no protection path has a guaranteed response time, so the worst-case peak can't be proven below 5.5 V; battery pack protection values unknown | Third design review |
 | **v2.1 candidate** (Dec 9) | Battery moved onto the #4755 charger; fixed 5 V TPS610333 boost; reverse-battery circuit and TL431 cut-off removed. **Not approved to be built, powered or charged**: four must-fix requirements for v2.2 are open (over-voltage on 5V, battery reading backup, boost feedback routing, charging temperature) | Simpler power path with datasheet-bounded parts; see the status page |
+| **v3.0 exploration** (Dec 9) | Battery, charger and boost removed. Own USB-C input (J1, power only). First a load switch, then a **TI TPS259470A eFuse** (under/over-voltage cut-off, ~2 A limit, slow start) and a snubber. **LM66100 ideal diode** + removable JP1 into the XIAO. 11-pin header for the 3.5 in touchscreen. R27 on PMS TX. Frozen as **rc1** | Power banks publish no output specs; a wall charger is simpler and safer than my own lithium system |
+| rc2 (Dec 10) | Correct TI pad layout for U6; male header for the BME688 cable; label fixes | The BME module's cable would have plugged in with power reversed |
+| rc3 / rc4 (Dec 13-14) | Small part moves and silkscreen trims | JLCPCB DFM: 25 → 10 → 0 red items |
+| rc5 (Dec 14) | Display jumpers JP6-JP8 closed in copper | Checked against Waveshare's schematic; no hand soldering needed |
+| rc6 (Dec 14) | R28 10k pull-up on PMS5003 RESET | Plantower datasheet Fig. 3 |
+| rc7 (Dec 14) | D3 SMAJ6.0CA TVS on VBUS, D4 PESD5V0S2BT ESD on CC | Surge/ESD placeholders were never filled |
+| **rc8** (Dec 14) | C20 100 nF at the eFuse input. **Board I'm ordering** | TI layout guideline (SLVSFC9C 8.4.1) |
 
 ## Case versions
 
@@ -31,5 +39,5 @@ See [case.md](case.md#version-summary).
 ## What I learned
 
 - Cheap modules (TP4056, MT3608) are easy to wire but come with no guarantees, which made the protection circuits around them hard to prove safe. Moving to parts with real datasheets (TPS61023, BQ24074) made the design easier to check.
-- Every review was done on paper. The next steps are closing the four v2.2 must-fix requirements and getting a qualified person to review the power circuit. Until then nothing is approved to be built, powered or charged.
+- Every review was done on paper. Instead of fixing the four v2.2 must-fix problems, I removed the battery entirely and moved to USB-C power (v3.0). The rc8 board is what I'm ordering; the first real test is measuring the 5 V rail with a USB-C meter.
 - I kept every old version and wrote a change log for each one, so a reviewer can see why each part is there.

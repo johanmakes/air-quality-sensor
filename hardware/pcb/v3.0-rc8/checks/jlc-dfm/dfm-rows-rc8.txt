@@ -1,0 +1,40 @@
+JLCDFM PCB DFM, rc8 zip (second upload, via moved), 2026-12-14. Columns: Danger, Warning, Good.
+Sharp trace corner | 0, 0, 0
+BGA pad | 0, 0, 0
+Via placed within a pad | 0, 0, 0
+Trace to board edge | 0, 0, 0
+Trace spacing | 0, 0, 1
+Trace spacing | 0, 0, 0
+ | 0, 2, 0
+Unconnected trace end | 0, 0, 0
+Trace width | 0, 0, 14
+Fiducial | 0, 0, 0
+Pad to board edge | 0, 0, 0
+ | 0, 0, 100
+Pad spacing | 0, 0, 39
+ | 0, 4, 96
+Plated through-hole to trace clearance | 0, 0, 15
+Annular ring | 0, 0, 0
+tht to smd | 0, 28, 22
+Via to pad | 0, 0, 0
+Soldermask bridge | 0, 3, 0
+Solder mask opening exposing trace | 0, 1, 12
+Soldermask opening with multiple segments | 0, 4, 0
+Negative soldermask expansion | 0, 0, 0
+Silkscreen to pad | 0, 14, 36
+Silkscreen to hole | 0, 1, 2
+Silkscreen line width | 0, 100, 0
+Unconnected via | 0, 0, 0
+Missing plated through-hole | 0, 0, 0
+Unconnected via | 0, 0, 0
+Plated through-hole spacing | 0, 0, 0
+Pth without pad | 0, 8, 0
+Short slot detection | 0, 0, 0
+Slot width check | 0, 0, 0
+Via to PTH spacing | 0, 0, 0
+Via without pad | 0, 0, 0
+Unconnected via | 0, 0, 0
+TOTAL: Danger 0, Warning 165
+
+First rc8 upload (via at 131.9,167.2) showed "Silkscreen to hole 6,1,4": bottom silkscreen 6 Danger,
+because the new via sat under the back text "Remove JP1 before using the XIAO USB". Via moved to 129.2,166.175; fixed.

@@ -1,0 +1,2 @@
+c4811fb28e10f480d9a02c889f088f452b832df3998b9cae1eb790e386fa115e  aqs-v0.1.2-FULL-first-flash.bin
+7d4e89dc6c9c794fb69e62691fedb9881f676554451d01c0b93e996aa3f2b641  aqs-v0.1.2-OTA-update.bin

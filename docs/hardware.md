@@ -1,4 +1,8 @@
-# Hardware: carrier PCB v1.4
+# Hardware
+
+> **Current board: v3.0-rc8 (USB-C powered).** Everything about it (power path, checks, open risks, files) is in [`hardware/pcb/v3.0-rc8/README.md`](../hardware/pcb/v3.0-rc8/README.md), and the module wiring is in [`MODULES-AND-WIRING.md`](../hardware/pcb/v3.0-rc8/MODULES-AND-WIRING.md). The rest of this page describes the retired battery-powered **v1.4** board, kept for the design history.
+
+## Retired: carrier PCB v1.4
 
 > **Not built, not tested, not ordered.** Values come from datasheets (DS), CAD files or calculations (CALC). The board is on an **engineering hold** after the Dec 9, 2026 review (see the bottom of this page).
 

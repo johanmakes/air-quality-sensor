@@ -87,7 +87,7 @@ v1.4 swapped the generic modules for parts with real datasheets: a TI TPS61023 b
 - **Problem:** the exact trip settings of the pack's protection chip aren't published, and the board has no defined way to recharge a pack whose protection has tripped.
 - **Fix (planned):** recover a tripped pack with a standalone charger, and have the firmware shut down at 3.3 V or above. Find or measure the real settings.
 
-## PCB v2.0 plan → v2.1 candidate (current, not approved)
+## PCB v2.0 plan → v2.1 candidate (retired, never built)
 
 v2.1 is an engineering candidate, not a finished board. Details are in [hardware/pcb/v2.1-candidate](../hardware/pcb/v2.1-candidate/README.md).
 
@@ -181,6 +181,84 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 - **Fix (proposal only):** I wrote down three options: keep the bank and add a protection chip on my board, use a wall adapter that has a real datasheet, or accept the risk. I haven't chosen yet.
 - **Lesson:** before relying on a bought product for safety, check whether its maker actually publishes the numbers you need.
 
+## PCB v3.0: USB-C power, rc1 → rc8 (Dec 9-14)
+
+### The power bank plan didn't survive contact with real power banks
+- **Problem:** I planned to run the sensor from a power bank, but no power bank maker publishes the numbers my checklist needed (voltage tolerance, overshoot, where its protection trips).
+- **Why:** power banks are sold on capacity, not on output specs.
+- **Fix:** I already own several USB-C wall chargers, so the board got its own USB-C input (J1) and runs from a wall charger. The battery, charger module and boost converter are gone for good.
+- **Lesson:** design around something you can actually buy and check, not an ideal part.
+
+### A simple load switch couldn't protect the board
+- **Problem:** the first USB-C version used a soft-start load switch (TPS22918). It has no current limit and no thermal shutdown, a fuse is far too slow to protect it, and my model showed the voltage ringing above its 6 V limit when a cable is plugged in.
+- **Fix:** replaced it with a TI **TPS259470A eFuse**: 28 V-rated input, adjustable under/over-voltage cut-off, a ~2 A current limit and a slow turn-on. Added a 1 Ω + 4.7 µF snubber at the connector.
+- **Lesson:** "soft-start" is not "protection". Check what a part does when things go wrong, not just when they go right.
+
+### The XIAO's 5 V pin is wired straight to its USB-C
+- **Problem:** with a computer plugged into the XIAO and the board powered, the two supplies are tied together.
+- **Why:** the XIAO schematic shows no diode between its USB-C power and its 5V pin.
+- **Fix:** a TI **LM66100 ideal diode** feeds the XIAO, plus a removable jumper (JP1) and a silkscreen warning: "Remove JP1 before using the XIAO USB". Firmware updates go over Wi-Fi so the USB port isn't needed.
+- **Still open:** the ideal diode lets up to about 1 A flow the wrong way before it blocks, so the jumper rule is a procedure, not a circuit.
+
+### I wired the particle sensor's data line straight into the XIAO
+- **Problem:** I thought a 1k resistor protected the PMS5003's TX line, but that resistor was on the other wire (XIAO TX → PMS RX).
+- **Fix:** added R27 (10k) on PMS TX → XIAO RX, so the sensor can't push much current into an unpowered XIAO.
+- **Lesson:** trace every wire on the netlist instead of trusting what I remember drawing.
+
+### The board house found problems my checks didn't
+- **Problem:** JLCPCB's online DFM check flagged 25 red items on rc2: through-hole pads too close to SMD parts, silkscreen over via holes, and solder mask exposing a trace.
+- **Fix:** rc3 moved JP3-JP8, C1 and R27 slightly and rerouted one 5 V trace; rc4 shortened silkscreen lines and moved a label. Red items went 25 → 10 → 0.
+- **Lesson:** run the manufacturer's own check early, not just KiCad's DRC.
+
+### The placement file put through-hole parts in the wrong place
+- **Problem:** in JLC's assembly preview, the through-hole parts were offset and some chips were rotated.
+- **Why:** KiCad uses pin 1 as the origin for through-hole footprints, while JLC uses the pad centre, and JLC's rotation for a few packages differs from KiCad's.
+- **Fix:** an adjusted placement file (pad centres, U2/U6 rotated, the XIAO split into two socket rows). 45 of 45 placements now line up in the preview.
+- **Lesson:** always look at the assembly preview part by part before paying.
+
+### The display jumpers would have needed soldering
+- **Problem:** I left the screen backlight and touch connections (JP6-JP8) as open solder jumpers because I didn't know the module's details yet. That would mean soldering on the finished board.
+- **Fix:** I checked Waveshare's schematic and wiki (3.3 V backlight, touch on the shared I2C bus) and closed them in copper (rc5).
+- **Lesson:** decide early whether you can solder; it changes the design.
+
+### The particle sensor's reset pin was floating
+- **Problem:** the PMS5003 RESET pin was left unconnected.
+- **Why:** Plantower's datasheet (Fig. 3) shows RESET pulled up; floating, it could reset the sensor at random.
+- **Fix:** R28 10k from RESET to 3.3 V (rc6).
+
+### No surge or ESD protection on the USB-C input
+- **Problem:** the TVS and ESD parts were placeholders that were never chosen.
+- **Fix:** fitted D3 (SMAJ6.0CA TVS on VBUS) and D4 (PESD5V0S2BT on the CC lines) in rc7.
+- **Still open:** the TVS only starts conducting around 6.7 V and clamps at about 10 V, so it absorbs spikes but doesn't hold the voltage below the parts' 6 V rating. A charger stuck above about 6.7 V could make it fail.
+
+### The eFuse had no capacitor at its input
+- **Problem:** the only input capacitor (C15) was 18.6 mm away, next to the connector.
+- **Why:** TI's datasheet (section 8.4.1) recommends at least 0.1 µF placed right at the IN and GND pins in every application. I found it during a trace-by-trace layout review.
+- **Fix:** C20 100 nF right next to the eFuse (rc8). The first via I placed sat under a silkscreen label, so I moved it.
+- **Lesson:** read the layout section of every power chip's datasheet, not just the electrical tables.
+
+### Still not solved on rc8
+- The board doesn't read how much current the USB-C charger offers (no spare pin for it), and its peak draw is above the 0.5 A USB default. I use USB-C chargers and C-to-C cables only.
+- A weak charger plus a long cable can drop 5 V below what the PMS5003 needs. If that happens on the real board: shorter 3 A cable, then a different charger, and only then a regulated 5 V stage in a later revision.
+- There's no backup fuse; the eFuse is the only over-current protection.
+- Nobody qualified has reviewed the board. It is what I'm ordering, not something I've proven.
+
+## Firmware v0.1.0 → v0.1.2 (Dec 14)
+
+### Muting the alarm hid the alarm
+- **Problem:** in v0.1.0, muting turned off the sound and the alarm display.
+- **Fix:** mute now only silences the buzzer; a red ALARM banner stays on every page. Added a Test alarm button.
+
+### A reboot in dirty air could hide a gas leak
+- **Problem:** the gas sensor learns a "clean air" baseline after it starts. If it restarted in polluted air, it would learn the polluted air as normal.
+- **Fix:** the baseline is saved to flash every 6 h, only while the air is clean, and checked for a sensible range before it's used.
+
+### One stuck sensor could freeze everything
+- **Fix:** a 50 ms I2C timeout and a 60 s watchdog.
+
+### Still not solved
+- None of it has run on real hardware. The screen colour order, touch direction and gas thresholds are guesses to tune when the boards arrive.
+
 ## Case
 
 | Version | Problem | Why | Fix |
@@ -190,9 +268,13 @@ v2.1 is an engineering candidate, not a finished board. Details are in [hardware
 | v3 → v3.1 | Slot for a switch that no longer existed | PCB v1.1 removed SW1 | Slot closed |
 | v3.1 → v3.2 | Rocker switch hole the wrong size | Changed to the NKK switch, which needs a 19.2 × 6.8 mm cut-out and a thin panel | Resized the hole, thinned the wall to 1.6 mm |
 | v3.2 (open) | Still has the bay for the old TP4056 charger | PCB v1.4 changed to the Adafruit #4755 charger and a smaller battery | Next case version |
+| v3.3 → v4.0 | Built for the old 2.42 in OLED and a battery | The board changed to USB-C power and a 3.5 in touchscreen | New case around a 3.5 in window, USB-C opening at the bottom, no buttons or switch |
+| v4.0 → v4.1 | A USB-C plug couldn't reach the connector; the screen sat 1 mm above the display wires | v4.0 was never checked against the real board model; the connector face sat 4.6 mm inside the wall | Fit check against the board's 3D model (0 clashes), full-depth pocket for the plug, screen raised to 21 mm, vent rows above and below the screen |
+| v4.1 → v4.2 | Screen modelled as a 5 mm block; BME sensor in the wrong place; no spot for the Wi-Fi antenna | I hadn't read the display's size drawing; the BME breakout moved off the board; the XIAO S3 needs an external antenna | Real display sizes from Waveshare's drawing, screen held on 4 pads, BME688 mounted upright by a front intake, antenna holder on the back wall |
 
 ## Process problems
 
-- **ERC never run in KiCad 8/9.** The design was checked with KiCad 7 (DRC clean), but the electrical rules check needs a newer version. v2.1 adds a reduced ERC script, which does not replace the real one. This is required before ordering.
-- **Some datasheet drawings were never checked by eye.** A few part footprints (Q2, Q3, Q5, SK6812, L1) still need a visual check against their drawings.
-- **Nothing is tested.** All numbers are calculations. The v2.1 candidate is not approved to be built, powered or charged; any future board needs the v2.2 must-fixes closed and a qualified person's review first.
+- **Some datasheet drawings were never checked by eye (v1.4, retired).** A few part footprints (Q2, Q3, Q5, SK6812, L1) still need a visual check against their drawings.
+- **Nothing is tested.** All numbers are calculations or CAD checks. v1.4 and v2.1 are retired. rc8 is the board I'm ordering, but it still hasn't had a qualified person's review.
+- **ERC never run in KiCad 8/9 (v1.x/v2.x):** solved. The v3.0 boards were checked in KiCad 10 (1 intended ERC item, 0 DRC errors).
+- **Too many revisions in one day.** rc4 to rc8 all happened on Dec 14. Each one fixed something real, but next time I'd do the full layout and datasheet review *before* freezing a release candidate.

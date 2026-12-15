@@ -1,0 +1,5 @@
+1aef633c424d7ce2f0dfe7b1b54b5176a8e6a65bcfd0f6b38f20b6ff516eaa15  aqs-v3.0-rc8-gerbers-REVIEW-ONLY.zip
+b87712bb0facec4c38e4bb65f26ebc89348809209e6d400b60c7a4c5f0c843e2  kicad/aqs.kicad_pcb
+6f4c0e672ee959b825e341db6178ffa595670f895678fed9a539ae3c2aa6d781  kicad/aqs.kicad_sch
+42e4759a1d714f36fe446f0024a65c425fe0a68a8974f5ce8af73abf8ebf05c0  jlc/aqs-v3.0-rc8-JLC-BOM-REVIEW-ONLY-upload.csv
+35a828239209f8f4dfd808b17e9709410bd456346f7bcda919431e8ccff09904  jlc/aqs-v3.0-rc8-JLC-CPL-REVIEW-ONLY-upload.csv
