@@ -1,0 +1,1 @@
+Superseded by v0.1.4 (Dec 15, 2026): tap click no longer cuts off alarm beeps. Use /mnt/project-files/firmware/v0.1.4/.

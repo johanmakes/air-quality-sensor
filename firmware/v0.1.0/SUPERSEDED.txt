@@ -1,0 +1,1 @@
+Superseded by ../v0.1.1 (same day, after a design review).

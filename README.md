@@ -8,7 +8,7 @@ A personal engineering project: custom PCB, 3D-printed case and firmware, design
 
 > **Project status (December 15, 2026): about to order boards.**
 > - The custom PCB is at **v3.0-rc8**, powered from a USB-C wall charger (no battery). It passes KiCad 10 ERC/DRC and JLCPCB's online DFM check, and it's the version I'm ordering, assembled by JLCPCB.
-> - The firmware (**v0.1.2**) compiles and its logic tests pass on a PC (38/38). The case (**v4.2**) is designed in CAD.
+> - The firmware (**v0.1.4**) compiles and its logic tests pass on a PC. The case (**v4.2**) is designed in CAD.
 > - **Nothing has been built, powered or tested yet.** Every number comes from datasheets, CAD or calculations, not measurements. No qualified engineer has reviewed the board.
 
 ---
@@ -59,7 +59,7 @@ In December 2026, 11 students and a teacher at my school in Lynwood were intervi
 | Power | **USB-C wall charger** → TI **TPS259470A** eFuse (under/over-voltage cut-off, ~2 A limit) → TI **LM66100** ideal diode → XIAO | No lithium battery to make safe; chargers people already own |
 | Board | Custom 2-layer PCB, 90 × 70 mm (KiCad 10), assembled by JLCPCB | Everything plugs into one board, almost no hand soldering |
 | Case | 3D-printed, 98.8 × 76.8 × 59.9 mm (CadQuery, opens in Onshape) | Wall-mounted, lots of vents |
-| Firmware | C++ (Arduino core on PlatformIO), LovyanGFX, Bosch BSEC2 | See [firmware/v0.1.2](firmware/v0.1.2/README.md) |
+| Firmware | C++ (Arduino core on PlatformIO), LovyanGFX, Bosch BSEC2 | See [firmware/v0.1.4](firmware/v0.1.4/README.md) |
 
 Details: [docs/hardware.md](docs/hardware.md) · [docs/case.md](docs/case.md) · [docs/design-history.md](docs/design-history.md) · [docs/what-went-wrong.md](docs/what-went-wrong.md)
 
@@ -74,7 +74,7 @@ The current board is **v3.0-rc8** ([hardware/pcb/v3.0-rc8](hardware/pcb/v3.0-rc8
 - KiCad 10: ERC 1 intended item, DRC 0 errors. JLCPCB DFM: 0 danger. Assembly preview: every part on its pads.
 - JLCPCB quote: 5 assembled boards for about $105 before shipping.
 - **Known open risks** (listed in the board README): the board doesn't read the charger's USB-C current advertisement, a weak charger or long cable can sag the 5 V rail, there's no backup fuse, and plugging a computer into the XIAO needs jumper JP1 removed first.
-- **First test when the boards arrive:** unpowered checks, then power with a USB-C meter in line and confirm 5 V stays at 4.9 V or more under load ([bring-up plan](firmware/v0.1.2/docs/BRING-UP-TEST.md)).
+- **First test when the boards arrive:** unpowered checks, then power with a USB-C meter in line and confirm 5 V stays at 4.9 V or more under load ([bring-up plan](firmware/v0.1.4/docs/BRING-UP-TEST.md)).
 
 How every version got here: [docs/design-history.md](docs/design-history.md) · what went wrong in each one: [docs/what-went-wrong.md](docs/what-went-wrong.md)
 
@@ -85,19 +85,22 @@ README.md                  this page
 docs/
   hardware.md              electronics overview (current board + the retired v1.4)
   case.md                  3D-printed case: versions, printing, assembly
-  design-history.md        every PCB and case version and why it changed
+  design-history.md        every PCB, case and firmware version, why it changed, and links to each folder
   user-research.md         interview summary and design requirements
   design-review-v1.4.md    design review of the retired v1.4 board
   what-went-wrong.md       every problem found so far, why it happened, how it was fixed
 hardware/
   pcb/v3.0-rc8/            CURRENT board: KiCad 10 project, Gerbers, JLC BOM/CPL, checks, wiring guide
-  pcb/proposals/usb-power/ the study that led to USB-C power
+  pcb/v3.0-rc1 ... rc7/     earlier USB-C boards, step by step
+  pcb/proposals/           the v2.0 power redesign and the USB-C power study
   pcb/v2.1-candidate/      retired battery design (kept for history)
-  pcb/v1.4/                retired battery design (kept for history)
+  pcb/v1.0 ... v1.4/       retired battery designs (kept for history)
   case/v4.2/               CURRENT case: STEP (Onshape), STL (printing), CadQuery source, renders
-  case/v3.3, case/v3.2/    older cases for the battery board
+  case/v4.0, v4.1/         earlier cases for the USB-C board
+  case/v1 ... v3.3/        older cases for the battery board
 firmware/
-  v0.1.2/                  PlatformIO project, prebuilt .bin files, flashing guide, bring-up test, flowchart
+  v0.1.4/                  CURRENT: PlatformIO project, prebuilt .bin files, flashing guide, bring-up test, flowchart
+  v0.1.0 ... v0.1.5/       every other firmware version (see docs/design-history.md)
 images/                    pictures used in this README
 ```
 
