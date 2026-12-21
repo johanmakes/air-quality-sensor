@@ -1,0 +1,8 @@
+# Display jumpers JP6/JP7/JP8 - evidence for closing them (round 53, 2026-12-14) - PROPOSAL
+Board facts [CAD rc4]: J9.8 LCD_BL -> JP6 (open) -> 3V3; J9.9 TP_SDA -> JP7 (open) -> SDA; J9.10 TP_SCL -> JP8 (open) -> SCL. Module VCC on 3V3.
+Evidence:
+- Backlight: Waveshare module schematic (MFR, read round 33): LCD_BL -> ~1 kohm -> NPN base, LED anode from module 3V3, cathode switched by the NPN -> active HIGH; base current ~2.6 mA at 3.3 V (CALC). Third-party ESP32-S3 board code for a Waveshare 3.5" LCD also marks LCD_BL "active high" (facebookincubator/muse-gadget-sdk, board_waveshare_s3_lcd_35.c; different Waveshare product, supporting only).
+- Module current: Waveshare wiki (MFR) "operating current is about 63 mA" at 3.3 V (typical, includes backlight presumably; MAX UNKNOWN).
+- Touch FT6336U I2C address: not stated in FT6336U DS v1.0 (FocalTech, read 14 Dec). Three independent public drivers use 0x38 (FreakStudioCN ft6336.py "Default I2C address 0x38, chip ID 0x64"; leafedbug waveshare-esp32-3.5-touch main.py; muse-gadget-sdk TOUCH_ADDR 0x38) [third-party, ASSUME-supported]. BME680 is 0x76/0x77 -> no clash expected. Firmware can I2C-scan to confirm.
+- FT6336U IOVCC abs 1.8-3.6 V (DS): our I2C pull-ups are to 3V3 -> within range.
+Proposal (needs review agreement): bridge JP6 (backlight always on), JP7 and JP8 (touch on the shared I2C bus) in a copper-only revision; OR leave them open on the PCB and bridge with solder by hand after the display is seen to work (no board change, keeps the option). Risk if bridged and wrong: touch address clash (unlikely), extra 3V3 load from backlight (~part of 63 mA typ, included in earlier 3V3 budget at 120 mA ASSUME).

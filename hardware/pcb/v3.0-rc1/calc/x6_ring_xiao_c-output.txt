@@ -1,0 +1,7 @@
+C_eff  4.5 uF  L 0.5 uH  zeta 0.42  overshoot  24 %  peak from 5.00 V 6.19 V, from 5.25 V 6.50 V
+C_eff  4.5 uF  L 1.0 uH  zeta 0.29  overshoot  38 %  peak from 5.00 V 6.90 V, from 5.25 V 7.25 V
+C_eff  4.5 uF  L 2.0 uH  zeta 0.21  overshoot  51 %  peak from 5.00 V 7.57 V, from 5.25 V 7.94 V
+C_eff  8.9 uF  L 0.5 uH  zeta 0.59  overshoot  10 %  peak from 5.00 V 5.51 V, from 5.25 V 5.79 V
+C_eff  8.9 uF  L 1.0 uH  zeta 0.42  overshoot  24 %  peak from 5.00 V 6.19 V, from 5.25 V 6.50 V
+C_eff  8.9 uF  L 2.0 uH  zeta 0.29  overshoot  38 %  peak from 5.00 V 6.90 V, from 5.25 V 7.25 V
+Without our board (no C15): same ring at the XIAO, C lower by 1 uF -> slightly less damped. The ring exists for any XIAO on any cable.

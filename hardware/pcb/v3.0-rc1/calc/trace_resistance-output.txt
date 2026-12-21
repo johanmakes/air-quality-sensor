@@ -1,0 +1,13 @@
+VBUS_IN J1.A9 -> F1                 5.4 mOhm
+VBUS_IN J1.B9 -> F1                 7.1 mOhm
+VBUS_IN J1.A9 -> D3 (clamp)         9.1 mOhm
+VBUS_F F1 -> U5 VIN                 4.2 mOhm
+5V U5 -> J8 PMS5003                47.2 mOhm
+5V U5 -> J5 MiCS                   53.9 mOhm
+5V U5 -> BZ1                       24.5 mOhm
+5V U5 -> U2 AHCT125                29.0 mOhm
+5V U5 -> C1 bulk                    5.7 mOhm
+5V U5 -> U6 VIN                     nan mOhm
+XIAO_D U6 VOUT -> JP1.1             3.3 mOhm
+XIAO_5V JP1.2 -> XIAO pin 14       13.9 mOhm
+GND return: both layers are poured GND; its resistance is not computed here (UNKNOWN, small vs traces: ASSUME).

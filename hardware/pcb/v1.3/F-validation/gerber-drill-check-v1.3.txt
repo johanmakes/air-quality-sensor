@@ -1,0 +1,5 @@
+== gerbers
+aqs-F_Cu.gtl board pads 177 gerber pad flashes 177 missing [] extra [] mismatch []
+aqs-B_Cu.gbl board pads 151 gerber pad flashes 151 missing [] extra [] mismatch []
+drill hits gerber 166 board holes 166 match within 2 um (Excellon 3-decimal rounding) True
+ALL MATCH

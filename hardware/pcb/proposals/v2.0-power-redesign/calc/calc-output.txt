@@ -1,0 +1,161 @@
+
+==============================================================================
+1. LOAD BUDGET
+==============================================================================
+3V3 typical continuous 132 mA, peak 440 mA
+  ESP32-S3 DS Table 5-2: VDD3P3 3.0/3.3/3.6 V; single supply should give >= 500 mA (note 4)
+  5V PMS5003                                  typ 100.0 mA  peak 100.0 mA  [DS Plantower V2.3: active <= 100 mA (max used as typ too)]
+  5V PMS5003 fan start-up extra               typ   0.0 mA  peak 100.0 mA  [ASSUME (in-rush not specified: UNKNOWN)]
+  5V MiCS5524 breakout heater                 typ  35.0 mA  peak  35.0 mA  [MFR Adafruit 3199: heater 25-35 mA]
+  5V SK6812 LED                               typ   5.0 mA  peak  37.0 mA  [DS Opsco SK6812-012 B/1: 12 mA/channel version; 3 ch white + ~1 mA IC (ASSUME)]
+  5V Buzzer AI-1223-TWT-5V-2-R                typ   0.0 mA  peak  30.0 mA  [ASSUME (PUI sheet not retrieved: UNKNOWN)]
+  5V SN74AHCT125                              typ   1.5 mA  peak   3.0 mA  [DS SCLS264R: ICC 20 uA + dICC 1.5 mA max per input at 3.4 V]
+XIAO 5V-pin current (typ): 125 mA (SGM VIN 3.95 V, eta 0.88 ASSUME)
+XIAO 5V-pin current (peak): 444 mA (SGM VIN 3.85 V, eta 0.85 ASSUME)
+M1 all-on continuous (PMS, MiCS, OLED, Wi-Fi idle, LED dim)       266 mA at 5V
+M2 peak (TX burst + LED white + buzzer + PMS start)               749 mA at 5V
+M3 peak without fan start (TX + LED white + buzzer)               649 mA at 5V
+M4 duty-cycled low power (PMS sleep, Wi-Fi off, OLED dim)          88 mA at 5V
+Previous assumption: 270 mA average, 670 mA peak (v1.4 reports, ASSUME)
+
+==============================================================================
+2. BATTERY CURRENT (CALC)
+==============================================================================
+Path R: v1.4 330 mOhm; v2.0 (pack on #4755) 177 mOhm
+M1  v1.4  4.85 V boost             cell 3.0 V: 0.49-0.52 A
+M1  v1.4  4.85 V boost             cell 3.3 V: 0.45-0.47 A
+M1  v1.4  4.85 V boost             cell 3.7 V: 0.39-0.41 A
+M1  v2.0  5.28 V boost + LDO 5.0   cell 3.0 V: 0.53-0.55 A
+M1  v2.0  5.28 V boost + LDO 5.0   cell 3.3 V: 0.48-0.50 A
+M1  v2.0  5.28 V boost + LDO 5.0   cell 3.7 V: 0.42-0.44 A
+M2  v1.4  4.85 V boost             cell 3.0 V: 1.60-1.69 A
+M2  v1.4  4.85 V boost             cell 3.3 V: 1.39-1.47 A
+M2  v1.4  4.85 V boost             cell 3.7 V: 1.19-1.26 A
+M2  v2.0  5.28 V boost + LDO 5.0   cell 3.0 V: 1.58-1.66 A
+M2  v2.0  5.28 V boost + LDO 5.0   cell 3.3 V: 1.41-1.48 A
+M2  v2.0  5.28 V boost + LDO 5.0   cell 3.7 V: 1.23-1.29 A
+M3  v1.4  4.85 V boost             cell 3.0 V: 1.34-1.41 A
+M3  v1.4  4.85 V boost             cell 3.3 V: 1.17-1.24 A
+M3  v1.4  4.85 V boost             cell 3.7 V: 1.02-1.07 A
+M3  v2.0  5.28 V boost + LDO 5.0   cell 3.0 V: 1.35-1.42 A
+M3  v2.0  5.28 V boost + LDO 5.0   cell 3.3 V: 1.21-1.27 A
+M3  v2.0  5.28 V boost + LDO 5.0   cell 3.7 V: 1.06-1.11 A
+M4  v1.4  4.85 V boost             cell 3.0 V: 0.16-0.17 A
+M4  v1.4  4.85 V boost             cell 3.3 V: 0.14-0.15 A
+M4  v1.4  4.85 V boost             cell 3.7 V: 0.13-0.13 A
+M4  v2.0  5.28 V boost + LDO 5.0   cell 3.0 V: 0.17-0.18 A
+M4  v2.0  5.28 V boost + LDO 5.0   cell 3.3 V: 0.16-0.16 A
+M4  v2.0  5.28 V boost + LDO 5.0   cell 3.7 V: 0.14-0.14 A
+
+==============================================================================
+3. FUSE F1 Littelfuse 0251002 (DS rev 09/26/24)
+==============================================================================
+Continuous rating after the 25 % standard derating: 1.50 A (temperature re-rating NOT read: UNKNOWN)
+  M1  v1.4  4.85 V boost             at 3.0 V: 0.52 A = 35 % of 1.5 A
+  M1  v2.0  5.28 V boost + LDO 5.0   at 3.0 V: 0.55 A = 37 % of 1.5 A
+  M2  v1.4  4.85 V boost             at 3.0 V: 1.69 A = 113 % of 1.5 A
+  M2  v2.0  5.28 V boost + LDO 5.0   at 3.0 V: 1.66 A = 111 % of 1.5 A
+  M3  v1.4  4.85 V boost             at 3.0 V: 1.41 A = 94 % of 1.5 A
+  M3  v2.0  5.28 V boost + LDO 5.0   at 3.0 V: 1.42 A = 94 % of 1.5 A
+  M4  v1.4  4.85 V boost             at 3.0 V: 0.17 A = 11 % of 1.5 A
+  M4  v2.0  5.28 V boost + LDO 5.0   at 3.0 V: 0.18 A = 12 % of 1.5 A
+Peak (M2/M3) is a burst of ms length; fuse heating follows I^2 t / RMS, not the instantaneous peak:
+  1.6 A for 10 ms: I2t 0.026 A2s vs nominal melting I2t 0.405 A2s (6.3 %)
+  1.6 A for 50 ms: I2t 0.128 A2s vs nominal melting I2t 0.405 A2s (31.6 %)
+  1.6 A for 500 ms: I2t 1.280 A2s vs nominal melting I2t 0.405 A2s (316.0 %)
+  Littelfuse gives no pulse-cycling derating and no clearing I2t for the 251: UNKNOWN
+
+==============================================================================
+4. Q2/Q5 DISSIPATION (v1.4, CALC)
+==============================================================================
+  M1 : I 0.52 A  Q2 30 mW -> +7 to +12 C (RthJA 250-400 ASSUME); Q5 17 mW
+  M2 : I 1.69 A  Q2 315 mW -> +79 to +126 C (RthJA 250-400 ASSUME); Q5 178 mW
+  M3 : I 1.41 A  Q2 220 mW -> +55 to +88 C (RthJA 250-400 ASSUME); Q5 124 mW
+  M4 : I 0.17 A  Q2 3 mW -> +1 to +1 C (RthJA 250-400 ASSUME); Q5 2 mW
+  M1 is the realistic continuous case; M2/M3 are bursts (thermal time constant of SOT-23 on
+  small copper is seconds, so ms bursts add little: CALC reasoning, ZthJA curve not applied numerically)
+
+==============================================================================
+4b. Q2 PULSE (BATT_POS short, v1.4)
+==============================================================================
+   6.0 A, Rds 78 mOhm: P   2.8 W
+   6.0 A, Rds 111 mOhm: P   4.0 W
+   8.0 A, Rds 78 mOhm: P   5.0 W
+   8.0 A, Rds 111 mOhm: P   7.1 W
+  10.0 A, Rds 78 mOhm: P   7.8 W
+  10.0 A, Rds 111 mOhm: P  11.1 W
+  F1 opening: 300 % (6 A) <= 300 ms? no: 275 % <= 300 ms, 400 % (8 A) <= 30 ms, 1000 % <= 4 ms (DS)
+  AO3401A Fig 10 single-pulse rating (read by eye, TA 25 C, 1 in2 2 oz): ~17 W at 10 ms, ~9 W at 30 ms, ~4 W at 100 ms
+  -> 8-10 A for up to 30 ms (4-11 W) is at or above the curve on AOS's own test board: NOT within margin
+
+==============================================================================
+5. BOOST AND LDO SET POINTS
+==============================================================================
+v1.4 R26 715k/R27 100k 0.1 %: 4.719 / 4.849 / 4.980 V (DS VFB 580/595/610 mV)
+v2.0 R26 787k/R27 100k 0.1 %: 5.135 / 5.278 / 5.420 V (DS VFB 580/595/610 mV)
+Ripple: earlier CALC <= ~21 mV p-p at 0.67 A with 15-32 uF; adds about +/-11 mV
+v2.0 boost max incl. ripple: 5.42 + 0.011 = 5.43 V < 5.5 V (SK6812/PMS5003 limit): margin ~70 mV
+TPS61023 recommended VOUT 2.2-5.5 V (DS): 5.43 V max is inside
+LDO at 250 mA: dropout typ 112 mV, max 217 mV; 5V min = min(4.75, 5.135 - dropout) = 4.75 V
+LDO at 500 mA: dropout typ 225 mV, max 411 mV; 5V min = min(4.75, 5.135 - dropout) = 4.72 V
+LDO at 650 mA: dropout typ 293 mV, max 528 mV; 5V min = min(4.75, 5.135 - dropout) = 4.61 V
+Loads: PMS5003 4.5-5.5 V; SN74AHCT125 4.5-5.5 V; SK6812 3.7-5.5 V (DS) -> 4.60 V min passes
+LDO steady-state max output 5.25 V (+5 %): below 5.5 V. Line-transient: plots only (typical): UNKNOWN
+
+==============================================================================
+6. XIAO SUPPLY MARGIN
+==============================================================================
+  v1.4 (5V min 4.62 V at peak, earlier CALC)   I3V3 125 mA: SGM VIN 3.67 V, 3V3 at 100 % duty 3.30 V, margin to 3.0 V DS min +0.62 V, to 3.3 V +0.32 V
+  v1.4 (5V min 4.62 V at peak, earlier CALC)   I3V3 440 mA: SGM VIN 3.57 V, 3V3 at 100 % duty 3.30 V, margin to 3.0 V DS min +0.39 V, to 3.3 V +0.09 V
+  v2.0 (LDO, worst 4.60 V)                     I3V3 125 mA: SGM VIN 3.65 V, 3V3 at 100 % duty 3.30 V, margin to 3.0 V DS min +0.60 V, to 3.3 V +0.30 V
+  v2.0 (LDO, worst 4.60 V)                     I3V3 440 mA: SGM VIN 3.55 V, 3V3 at 100 % duty 3.30 V, margin to 3.0 V DS min +0.37 V, to 3.3 V +0.07 V
+  v2.0 (LDO in regulation, 4.75 V)             I3V3 125 mA: SGM VIN 3.80 V, 3V3 at 100 % duty 3.30 V, margin to 3.0 V DS min +0.75 V, to 3.3 V +0.45 V
+  v2.0 (LDO in regulation, 4.75 V)             I3V3 440 mA: SGM VIN 3.70 V, 3V3 at 100 % duty 3.30 V, margin to 3.0 V DS min +0.52 V, to 3.3 V +0.22 V
+
+==============================================================================
+7. OVER-VOLTAGE RACE (detect-and-disconnect)
+==============================================================================
+dV/dt = I_fault / C_eff. TPS61023 gives no maximum current, so I_fault has no upper bound in any DS.
+  C   15 uF, I 1.5 A: 0.100 V/us -> time to 5.5 V from TL431 max trip  1.65 us; from eFuse max trip  1.39 us
+  C   15 uF, I 3.5 A: 0.233 V/us -> time to 5.5 V from TL431 max trip  0.71 us; from eFuse max trip  0.60 us
+  C   15 uF, I 5.0 A: 0.333 V/us -> time to 5.5 V from TL431 max trip  0.50 us; from eFuse max trip  0.42 us
+  C   32 uF, I 1.5 A: 0.047 V/us -> time to 5.5 V from TL431 max trip  3.52 us; from eFuse max trip  2.97 us
+  C   32 uF, I 3.5 A: 0.109 V/us -> time to 5.5 V from TL431 max trip  1.51 us; from eFuse max trip  1.27 us
+  C   32 uF, I 5.0 A: 0.156 V/us -> time to 5.5 V from TL431 max trip  1.06 us; from eFuse max trip  0.89 us
+  C   45 uF, I 1.5 A: 0.033 V/us -> time to 5.5 V from TL431 max trip  4.95 us; from eFuse max trip  4.17 us
+  C   45 uF, I 3.5 A: 0.078 V/us -> time to 5.5 V from TL431 max trip  2.12 us; from eFuse max trip  1.79 us
+  C   45 uF, I 5.0 A: 0.111 V/us -> time to 5.5 V from TL431 max trip  1.49 us; from eFuse max trip  1.25 us
+  C   64 uF, I 1.5 A: 0.023 V/us -> time to 5.5 V from TL431 max trip  7.04 us; from eFuse max trip  5.93 us
+  C   64 uF, I 3.5 A: 0.055 V/us -> time to 5.5 V from TL431 max trip  3.02 us; from eFuse max trip  2.54 us
+  C   64 uF, I 5.0 A: 0.078 V/us -> time to 5.5 V from TL431 max trip  2.11 us; from eFuse max trip  1.78 us
+Detector timings: TL431 none; TPS25947 tOVLO 1.2 us typ only; TPS25200 0.6 us 'reference only';
+LTC4365 tFAULT 1 typ / 2 us max (12 V, 50 mV overdrive) + gate fast turn-off 2/4 us (2.2 nF)
+-> even a guaranteed 2 us detector cannot bound the peak while I_fault is unbounded.
+
+==============================================================================
+7b. v2.0 LDO ARCHITECTURE UNDER A BOOST FEEDBACK FAULT
+==============================================================================
+Boost output rises to its OVP: 5.5-6.0 V threshold (DS) plus stored-energy overshoot (~0.2 V typ-based).
+LP38692 input stays inside 2.7-10 V operating and 12 V abs max (DS): it keeps regulating.
+Steady-state 5V bound: <= 5.25 V (DS +5 %). Transient bound: UNKNOWN (DS gives plots only).
+Single fault 'LDO pass element short': 5V = boost output <= 5.43 V (DS VFB max, 0.1 % divider).
+Double fault (boost FB fault AND LDO short): up to ~6.0-6.2 V, same as v1.4's double fault.
+
+==============================================================================
+8. CHARGER
+==============================================================================
+ISET R9 1k (1A jumper closed): Ichg = KISET/R = 0.80-0.97 A (typ 0.89) (DS KISET 797/890/975)
+ILIM R1 1k: Iin = 1.50-1.72 A (KILIM 1500/1610/1720) but R1 is below the 1.1 kOhm minimum (DS)
+TMR tied to GND -> all safety timers disabled (DS + Eagle netlist)
+TS via THERM jumper to fixed 10k -> battery temperature window not monitored (DS + Eagle netlist)
+Dissipation USB 5 V, SK34A drop 0.35 V (ASSUME), 1.3 A in, 0.89 A charge at 3.6 V: ~1.04 W
+BQ24074 TJ(REG) 125 C thermal regulation reduces charge current (DS); RthJA of the module: UNKNOWN
+
+==============================================================================
+9. START-UP
+==============================================================================
+Switch-on into C2 100 uF via 330 mOhm: tau 33 us; OUT below 0.25 V for < 3-33 us
+BQ24074 OUT short detection VO(SC2) 200-300 mV with 250 us deglitch (DS) -> not reached on paper
+Peak in-rush ~ Vcell/R = 11 A for ~33 us (ASSUME C2 ESR ignored; real ESR lowers it)
+TPS61023 pre-charge 200-350 mA while VOUT < 0.4 V; soft start 700 us typ (DS)
+TPS61023 junction rise at 0.65 A peak (60 % of losses in IC, ASSUME): 0.23 W x 142.7 C/W = +33 C (JEDEC RthJA, DS)

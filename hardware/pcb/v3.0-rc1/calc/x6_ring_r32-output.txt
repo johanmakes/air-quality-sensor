@@ -1,0 +1,20 @@
+cable 0.5 m R 0.154 ohm C 0.6 uF L 0.45 uH: zeta 0.09 overshoot 76 % peak from 5.00 V 8.78 V, 5.25 V 9.21 V
+cable 0.5 m R 0.154 ohm C 0.6 uF L 0.70 uH: zeta 0.07 overshoot 80 % peak from 5.00 V 8.99 V, 5.25 V 9.44 V
+cable 0.5 m R 0.154 ohm C 0.6 uF L 1.20 uH: zeta 0.05 overshoot 84 % peak from 5.00 V 9.21 V, 5.25 V 9.67 V
+cable 0.5 m R 0.154 ohm C 1.0 uF L 0.45 uH: zeta 0.11 overshoot 70 % peak from 5.00 V 8.48 V, 5.25 V 8.90 V
+cable 0.5 m R 0.154 ohm C 1.0 uF L 0.70 uH: zeta 0.09 overshoot 75 % peak from 5.00 V 8.74 V, 5.25 V 9.18 V
+cable 0.5 m R 0.154 ohm C 1.0 uF L 1.20 uH: zeta 0.07 overshoot 80 % peak from 5.00 V 9.01 V, 5.25 V 9.46 V
+cable 1.0 m R 0.238 ohm C 0.6 uF L 0.70 uH: zeta 0.11 overshoot 71 % peak from 5.00 V 8.53 V, 5.25 V 8.95 V
+cable 1.0 m R 0.238 ohm C 0.6 uF L 1.20 uH: zeta 0.08 overshoot 77 % peak from 5.00 V 8.83 V, 5.25 V 9.27 V
+cable 1.0 m R 0.238 ohm C 0.6 uF L 2.20 uH: zeta 0.06 overshoot 82 % peak from 5.00 V 9.11 V, 5.25 V 9.57 V
+cable 1.0 m R 0.238 ohm C 1.0 uF L 0.70 uH: zeta 0.14 overshoot 64 % peak from 5.00 V 8.18 V, 5.25 V 8.59 V
+cable 1.0 m R 0.238 ohm C 1.0 uF L 1.20 uH: zeta 0.11 overshoot 71 % peak from 5.00 V 8.55 V, 5.25 V 8.97 V
+cable 1.0 m R 0.238 ohm C 1.0 uF L 2.20 uH: zeta 0.08 overshoot 78 % peak from 5.00 V 8.88 V, 5.25 V 9.33 V
+cable 1.0 m R 0.137 ohm C 0.6 uF L 0.70 uH: zeta 0.06 overshoot 82 % peak from 5.00 V 9.10 V, 5.25 V 9.55 V
+cable 1.0 m R 0.137 ohm C 0.6 uF L 1.20 uH: zeta 0.05 overshoot 86 % peak from 5.00 V 9.30 V, 5.25 V 9.76 V
+cable 1.0 m R 0.137 ohm C 0.6 uF L 2.20 uH: zeta 0.04 overshoot 89 % peak from 5.00 V 9.47 V, 5.25 V 9.94 V
+cable 1.0 m R 0.137 ohm C 1.0 uF L 0.70 uH: zeta 0.08 overshoot 77 % peak from 5.00 V 8.87 V, 5.25 V 9.31 V
+cable 1.0 m R 0.137 ohm C 1.0 uF L 1.20 uH: zeta 0.06 overshoot 82 % peak from 5.00 V 9.11 V, 5.25 V 9.56 V
+cable 1.0 m R 0.137 ohm C 1.0 uF L 2.20 uH: zeta 0.05 overshoot 87 % peak from 5.00 V 9.33 V, 5.25 V 9.79 V
+Pins on VBUS_IN/VBUS_F at plug-in: U5 VIN (abs 6 V DS), U5 ON via R18 10k (ON abs not read; VIH max 5.5 V rec. DS), C15 (25 V), J1 (48 V distributor).
+U5 is off for tON ~1.95 ms typ (DS, CT 1 nF): 5V loads, U6 (abs 6 V), XIAO are not on the first edge.

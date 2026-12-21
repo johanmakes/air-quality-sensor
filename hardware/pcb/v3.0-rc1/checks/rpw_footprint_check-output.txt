@@ -1,0 +1,20 @@
+PASS 10 pin numbers 1..10 present
+PASS pin 2: 0.6 x 0.25 centred (-0.900, -0.225)
+PASS pin 3: 0.6 x 0.25 centred (-0.900, +0.225)
+PASS pin 8: 0.6 x 0.25 centred (+0.900, +0.225)
+PASS pin 9: 0.6 x 0.25 centred (+0.900, -0.225)
+PASS pin 1: L = bar 0.6x0.3 at (-0.90,-0.70) + tab 0.25 wide at x -0.725 to |y| 1.2, L height 0.65
+PASS pin 4: L = bar 0.6x0.3 at (-0.90,+0.70) + tab 0.25 wide at x -0.725 to |y| 1.2, L height 0.65
+PASS pin 7: L = bar 0.6x0.3 at (+0.90,+0.70) + tab 0.25 wide at x +0.725 to |y| 1.2, L height 0.65
+PASS pin 10: L = bar 0.6x0.3 at (+0.90,-0.70) + tab 0.25 wide at x +0.725 to |y| 1.2, L height 0.65
+PASS pin 5: 0.3 x 2.4 centred x -0.25
+PASS pin 6: 0.3 x 2.4 centred x +0.25
+PASS pin 1 is top-left (x<0, y<0 in KiCad y-down = top view)
+PASS pin order: 1-4 left top->bottom, 5/6 centre, 7-10 right bottom->top
+PASS min copper gap between different pins = 0.200 mm (drawing 0.2)
+PASS solder mask margin <= 0.05 (NSMD) on every pad
+PASS mask web between pads = 0.14 mm (fab minimum to confirm)
+PASS courtyard +/-1.45 >= pads +/-1.2 + 0.25
+PASS no exposed pad (drawing shows none)
+RESULT: ALL PASS
+NOT CHECKED: stencil/paste (DS p.74 not read; paste = pad); pad-to-package outline vs the p.72 terminal sizes (L 0.3-0.5) beyond the land pattern; this compares the KiCad file with the drawing values as READ, it cannot catch a misreading of the drawing.

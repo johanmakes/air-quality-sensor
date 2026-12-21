@@ -1,0 +1,37 @@
+worst-of-contacts margin at PMS/AHCT (needs >= 4.50 V) | SGM6029 VIN (needs >= 3.41 V)
+src 4.75 | TPS22918 79m    | 2A Pico 47m | 0.5 m 24AWG        | 5V loads 4.478..4.535 V (worst  -22 mV) FAIL | SGM 3.78 (+369 mV) | I 781 mA
+src 4.75 | TPS22918 79m    | 2A Pico 47m | 1.0 m 20AWG        | 5V loads 4.492..4.549 V (worst   -8 mV) FAIL | SGM 3.79 (+384 mV) | I 779 mA
+src 4.75 | TPS22918 79m    | 2A Pico 47m | 1.0 m 24AWG (ref)  | 5V loads 4.408..4.466 V (worst  -92 mV) FAIL | SGM 3.71 (+297 mV) | I 791 mA
+src 4.75 | TPS22918 79m    | no fuse     | 0.5 m 24AWG        | 5V loads 4.517..4.572 V (worst  +17 mV) PASS | SGM 3.82 (+409 mV) | I 776 mA
+src 4.75 | TPS22918 79m    | no fuse     | 1.0 m 20AWG        | 5V loads 4.531..4.586 V (worst  +31 mV) PASS | SGM 3.83 (+423 mV) | I 774 mA
+src 4.75 | TPS22918 79m    | no fuse     | 1.0 m 24AWG (ref)  | 5V loads 4.448..4.505 V (worst  -52 mV) FAIL | SGM 3.75 (+338 mV) | I 785 mA
+src 4.75 | TPS259470A 45m  | 2A Pico 47m | 0.5 m 24AWG        | 5V loads 4.506..4.562 V (worst   +6 mV) PASS | SGM 3.81 (+398 mV) | I 778 mA
+src 4.75 | TPS259470A 45m  | 2A Pico 47m | 1.0 m 20AWG        | 5V loads 4.520..4.576 V (worst  +20 mV) PASS | SGM 3.82 (+412 mV) | I 776 mA
+src 4.75 | TPS259470A 45m  | 2A Pico 47m | 1.0 m 24AWG (ref)  | 5V loads 4.437..4.494 V (worst  -63 mV) FAIL | SGM 3.74 (+327 mV) | I 787 mA
+src 4.75 | TPS259470A 45m  | no fuse     | 0.5 m 24AWG        | 5V loads 4.544..4.599 V (worst  +44 mV) PASS | SGM 3.85 (+437 mV) | I 772 mA
+src 4.75 | TPS259470A 45m  | no fuse     | 1.0 m 20AWG        | 5V loads 4.558..4.613 V (worst  +58 mV) PASS | SGM 3.86 (+451 mV) | I 771 mA
+src 4.75 | TPS259470A 45m  | no fuse     | 1.0 m 24AWG (ref)  | 5V loads 4.476..4.532 V (worst  -24 mV) FAIL | SGM 3.78 (+367 mV) | I 782 mA
+src 4.90 | TPS22918 79m    | 2A Pico 47m | 0.5 m 24AWG        | 5V loads 4.635..4.690 V (worst +135 mV) PASS | SGM 3.94 (+531 mV) | I 761 mA
+src 4.90 | TPS22918 79m    | 2A Pico 47m | 1.0 m 20AWG        | 5V loads 4.649..4.704 V (worst +149 mV) PASS | SGM 3.95 (+545 mV) | I 759 mA
+src 4.90 | TPS22918 79m    | 2A Pico 47m | 1.0 m 24AWG (ref)  | 5V loads 4.567..4.624 V (worst  +67 mV) PASS | SGM 3.87 (+461 mV) | I 769 mA
+src 4.90 | TPS22918 79m    | no fuse     | 0.5 m 24AWG        | 5V loads 4.672..4.727 V (worst +172 mV) PASS | SGM 3.98 (+569 mV) | I 756 mA
+src 4.90 | TPS22918 79m    | no fuse     | 1.0 m 20AWG        | 5V loads 4.686..4.740 V (worst +186 mV) PASS | SGM 3.99 (+583 mV) | I 755 mA
+src 4.90 | TPS22918 79m    | no fuse     | 1.0 m 24AWG (ref)  | 5V loads 4.605..4.661 V (worst +105 mV) PASS | SGM 3.91 (+500 mV) | I 765 mA
+src 4.90 | TPS259470A 45m  | 2A Pico 47m | 0.5 m 24AWG        | 5V loads 4.662..4.716 V (worst +162 mV) PASS | SGM 3.97 (+558 mV) | I 757 mA
+src 4.90 | TPS259470A 45m  | 2A Pico 47m | 1.0 m 20AWG        | 5V loads 4.676..4.730 V (worst +176 mV) PASS | SGM 3.98 (+572 mV) | I 756 mA
+src 4.90 | TPS259470A 45m  | 2A Pico 47m | 1.0 m 24AWG (ref)  | 5V loads 4.595..4.651 V (worst  +95 mV) PASS | SGM 3.90 (+489 mV) | I 766 mA
+src 4.90 | TPS259470A 45m  | no fuse     | 0.5 m 24AWG        | 5V loads 4.699..4.753 V (worst +199 mV) PASS | SGM 4.01 (+596 mV) | I 753 mA
+src 4.90 | TPS259470A 45m  | no fuse     | 1.0 m 20AWG        | 5V loads 4.712..4.766 V (worst +212 mV) PASS | SGM 4.02 (+610 mV) | I 751 mA
+src 4.90 | TPS259470A 45m  | no fuse     | 1.0 m 24AWG (ref)  | 5V loads 4.633..4.688 V (worst +133 mV) PASS | SGM 3.94 (+528 mV) | I 761 mA
+src 5.00 | TPS22918 79m    | 2A Pico 47m | 0.5 m 24AWG        | 5V loads 4.739..4.793 V (worst +239 mV) PASS | SGM 4.05 (+637 mV) | I 748 mA
+src 5.00 | TPS22918 79m    | 2A Pico 47m | 1.0 m 20AWG        | 5V loads 4.753..4.807 V (worst +253 mV) PASS | SGM 4.06 (+652 mV) | I 746 mA
+src 5.00 | TPS22918 79m    | 2A Pico 47m | 1.0 m 24AWG (ref)  | 5V loads 4.673..4.728 V (worst +173 mV) PASS | SGM 3.98 (+569 mV) | I 756 mA
+src 5.00 | TPS22918 79m    | no fuse     | 0.5 m 24AWG        | 5V loads 4.776..4.829 V (worst +276 mV) PASS | SGM 4.09 (+675 mV) | I 744 mA
+src 5.00 | TPS22918 79m    | no fuse     | 1.0 m 20AWG        | 5V loads 4.789..4.842 V (worst +289 mV) PASS | SGM 4.10 (+689 mV) | I 742 mA
+src 5.00 | TPS22918 79m    | no fuse     | 1.0 m 24AWG (ref)  | 5V loads 4.710..4.765 V (worst +210 mV) PASS | SGM 4.02 (+608 mV) | I 752 mA
+src 5.00 | TPS259470A 45m  | 2A Pico 47m | 0.5 m 24AWG        | 5V loads 4.765..4.819 V (worst +265 mV) PASS | SGM 4.07 (+665 mV) | I 745 mA
+src 5.00 | TPS259470A 45m  | 2A Pico 47m | 1.0 m 20AWG        | 5V loads 4.779..4.832 V (worst +279 mV) PASS | SGM 4.09 (+678 mV) | I 743 mA
+src 5.00 | TPS259470A 45m  | 2A Pico 47m | 1.0 m 24AWG (ref)  | 5V loads 4.700..4.755 V (worst +200 mV) PASS | SGM 4.01 (+597 mV) | I 753 mA
+src 5.00 | TPS259470A 45m  | no fuse     | 0.5 m 24AWG        | 5V loads 4.802..4.855 V (worst +302 mV) PASS | SGM 4.11 (+702 mV) | I 741 mA
+src 5.00 | TPS259470A 45m  | no fuse     | 1.0 m 20AWG        | 5V loads 4.815..4.868 V (worst +315 mV) PASS | SGM 4.13 (+715 mV) | I 739 mA
+src 5.00 | TPS259470A 45m  | no fuse     | 1.0 m 24AWG (ref)  | 5V loads 4.737..4.791 V (worst +237 mV) PASS | SGM 4.05 (+635 mV) | I 748 mA

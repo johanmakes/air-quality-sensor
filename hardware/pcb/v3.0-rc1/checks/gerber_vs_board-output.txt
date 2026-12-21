@@ -1,0 +1,18 @@
+PASS layer file present: F_Cu.gtl
+PASS layer file present: B_Cu.gbl
+PASS layer file present: F_Mask.gts
+PASS layer file present: B_Mask.gbs
+PASS layer file present: F_Silkscreen.gto
+PASS layer file present: B_Silkscreen.gbo
+PASS layer file present: F_Paste.gtp
+PASS layer file present: Edge_Cuts.gm1
+PASS board copper layers = 2 (2 expected)
+PASS outline 90.00 x 70.00 mm (Gerber, line centres) vs board 90.10 x 70.10 mm (incl. line width)
+PTH drill file: {0.3: 2, 0.4: 18, 0.8: 55, 1.0: 47}  board PTH pads+vias: {0.8: 55, 1.0: 47, 0.4: 18, 0.3: 2}
+NPTH drill file: {3.2: 4}  board NPTH pads: {3.2: 4}
+PASS PTH hole count 122 = board 122 (slots counted once)
+PASS NPTH hole count 4 = board 4
+PASS F_Cu.gtl: 8 filled regions (G36), 1 filled zone(s) on the board
+PASS B_Cu.gbl: 5 filled regions (G36), 1 filled zone(s) on the board
+Board min track width: 0.2 mm; min via drill: 0.3 mm; min via diameter: 0.6 mm
+RESULT: ALL PASS

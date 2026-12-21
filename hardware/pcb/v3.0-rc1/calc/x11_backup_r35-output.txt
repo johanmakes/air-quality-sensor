@@ -1,0 +1,17 @@
+Fuse | continuous limit at 60 C (0.65x) | normal 0.866 A ok? | opens <= 5 s at | opens <= 0.2 s at | X3 extra drop
+0466001.5 (1.5 A) | 0.98 A | yes | >= 3.0 A | >= 4.5 A | 40 mV (nominal R)
+0466002 (2 A) | 1.30 A | yes | >= 4.0 A | >= 6.0 A | 26 mV (nominal R)
+0466003 (3 A) | 1.95 A | yes | >= 6.0 A | >= 9.0 A | 16 mV (nominal R)
+
+Coordination with U5 (normal case): U5 limits at ILIM 1.80-2.20 A then turns off (fast response, ITIMER open) and auto-retries
+every ~110 ms (DS), so the average fuse current in a limited overload is far below 1.5 A (CALC) -> fuse not expected to open.
+Backup effectiveness (U5 shorted): a fuse only opens if the charger delivers >= 200 % of rating for 5 s.
+  0466001.5 (1.5 A): needs a source that holds >= 3.0 A; a 3 A USB-C charger that limits at 3.0-3.5 A would open it (OCP UNKNOWN)
+  0466002 (2 A): needs a source that holds >= 4.0 A; a 3 A USB-C charger that limits at 3.0-3.5 A would NOT reliably open it (OCP UNKNOWN)
+  0466003 (3 A): needs a source that holds >= 6.0 A; a 3 A USB-C charger that limits at 3.0-3.5 A would NOT reliably open it (OCP UNKNOWN)
+
+OVP crowbar idea (fuse + SCR/zener crowbar on VBUS_F, NOT in CAD):
+  - Ahead of U5 the plug-in ring reaches 5.75-7.56 V (x6_ring_r34) -> a crowbar set below ~6 V would fire on normal plug-in (nuisance).
+  - Behind U5 (on 5V) the ring is blocked in normal use; it only matters when U5 is shorted, where 110 uF on 5V damps the ring.
+  - It must then carry the charger's short-circuit current until the fuse opens; with an unknown/fold-back OCP the fuse may never open
+    and the crowbar must survive indefinitely (e.g. 3 A x ~1 V = ~3 W): needs a part rated for that; none chosen.

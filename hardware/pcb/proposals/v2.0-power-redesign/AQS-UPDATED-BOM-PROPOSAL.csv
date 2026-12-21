@@ -1,0 +1,39 @@
+Action,Ref,Qty,Value / Description,Manufacturer,MPN,LCSC,Package,Assembly,Reason,Evidence,Price (verified),Price note,Stock (verified),Notes
+REMOVE,J1,1,Battery socket JST PH 2-pin,JST,B2B-PH-K-S(LF)(SN),,THT,THT,D-6 pack plugs into #4755,MFR S6,,not checked,,B2 only
+REMOVE,Q2,1,P-FET reverse protection,Alpha & Omega,AO3401A,C15127,SOT-23,JLC,D-6 / H8,DS S9,,not checked,,B2 only
+REMOVE,Q5,1,N-FET reverse protection,Alpha & Omega,AO3400A,C20917,SOT-23,JLC,D-6,CAD,,not checked,,B2 only
+REMOVE,Q6,1,Polarity interlock,onsemi,BSS138LT1G,C82045,SOT-23,JLC,D-6,CAD,,not checked,,B2 only
+REMOVE,R24,1,100k 0603,UNI-ROYAL,0603WAF1003T5E,C25803,0603,JLC,D-6,CAD,,not checked,,B2 only
+REMOVE,R25,1,1k 0603,UNI-ROYAL,0603WAF1001T5E,C21190,0603,JLC,D-6,CAD,,not checked,,B2 only
+REMOVE,Q3,1,P-FET 5V cut-off,Vishay,Si2319CDS-T1-GE3,C146287,SOT-23,JLC,D-2b,CALC sec 7,,not checked,,B and B2
+REMOVE,U3,1,Shunt reference,TI,TL431BCLP,,TO-92,THT,D-2b,CALC sec 7,,not checked,,B and B2
+REMOVE,Q4,1,PNP driver,onsemi,2N3906BU,,TO-92,THT,D-2b,,,not checked,,B and B2
+REMOVE,R18,1,1.10k 0.1 % 0603,RESI,PTFR0603B1K10P9,C351674,0603,JLC,D-2b,,,not checked,,B and B2
+REMOVE,R19,1,1.00k 0.1 % 0603,RESI,PTFR0603B1K00P9,C328422,0603,JLC,D-2b,,,not checked,,B and B2
+REMOVE,R20,1,3.3k 0.6 W axial,Vishay,MBB02070C3301FC100,,Axial,THT,D-2b,,,not checked,,B and B2
+REMOVE,R21,1,10k axial,YAGEO,MFR-25FBF52-10K,,Axial,THT,D-2b,,,not checked,,B and B2
+REMOVE,R22,1,10k axial,YAGEO,MFR-25FBF52-10K,,Axial,THT,D-2b,,,not checked,,B and B2
+REMOVE,R23,1,100k axial,YAGEO,MFR-25FBF52-100K,,Axial,THT,D-2b,,,not checked,,B and B2
+REMOVE,C8,1,1 nF C0G disc,any,,,Disc 2.5 mm,THT,D-2b,,,not checked,,B and B2
+ADD,U5,1,LDO 5.0 V 1.5 A typ limit; VIN 2.7-10 V,TI,LP38692MP-5.0/NOPB,C28191,SOT-223,JLC,D-2 bounded 5V,DS S5,,not checked,,Pin table and EN handling: read SNVS322M before schematic (UNKNOWN here)
+ADD,C12,1,22 uF 25 V X5R 1206,Samsung,CL31A226KAHNNNE,C12891,1206,JLC,D-3,DS S1 COUT window,,not checked,,Same part as C10/C11
+ADD,C13,1,22 uF 25 V X5R 1206,Samsung,CL31A226KAHNNNE,C12891,1206,JLC,D-3,DS S1,,not checked,,Same part as C10/C11
+ADD,C14,1,10 uF X7R ceramic at LDO output (voltage rating >= 10 V),UNKNOWN (to select),UNKNOWN,UNKNOWN,0805 or 1206,JLC,D-3a LDO stability,DS S5 >=1 uF ceramic ESR 5-500 mOhm,,not checked,,Part not selected: engineer/student to choose a basic part
+ADD (optional; needs qualified review),RT1,1,10 kOhm NTC thermistor B 3435 K type on a lead,Semitec (type 103AT-2),103AT-2 (exact ordering code UNKNOWN),,Leaded,Hand,D-8 charge temperature,DS S7 TS window,,not checked,,Module modification (cut THERM jumper); alternative: pack with integrated NTC
+CHANGE,R26,1,787k 0.1 % 25 ppm 0603 (was 715k),RESI (or equivalent),UNKNOWN (to select: 787k 0.1 % 25 ppm 0603),UNKNOWN,0603,JLC,D-2a set point 5.28 V,DS S1 VFB,,not checked,,MPN and LCSC number must be verified; do not order from this line
+MOVE,F1,1,Fuse 2 A very fast 125 V,Littelfuse,0251002.MXL,,Axial 10.16 mm,THT,D-5 moved to CHG_OUT,DS S10,,not checked,,Same part
+CHANGE,LED1 footprint,1,SK6812 dedicated footprint (Opsco numbering),Opsco,SK6812 (C5378720),C5378720,PLCC4 5x5,JLC,D-9 / H15,DS S8,,not checked,,Pad dimensions UNKNOWN (not readable): need Opsco drawing
+KEEP,U4,1,Boost converter,TI,TPS61023DRLR,C919459,SOT-563,JLC,,DS S1,,not checked,,Re-placed per Fig 10-1
+KEEP,L1,1,1.0 uH Isat 9.0 A typ,Coilcraft,XEL4020-102MEC,C19191618,4x4 mm,JLC,,DS S19,,not checked,,Land pattern vs Coilcraft drawing: verify
+KEEP,C9,1,10 uF 25 V X5R 0805,Samsung,CL21A106KAYNNNE,C15850,0805,JLC,,,,not checked,,Moved left of U4
+KEEP,C10 C11,2,22 uF 25 V X5R 1206,Samsung,CL31A226KAHNNNE,C12891,1206,JLC,,,,not checked,,
+KEEP,R27,1,100k 0.1 % 0603,RESI,PTFR0603B100KP9,C328419,0603,JLC,,,,not checked,,
+KEEP,C1 C2,2,100 uF 16 V electrolytic,Panasonic,EEU-FR1C101,,5 mm radial,THT,,DS ESR 0.30-1.0 Ohm,,not checked,,C1 next to LDO output: engineer to decide (D-3a); C2 see H18
+KEEP,D1,1,Schottky into XIAO 5V pin,onsemi,1N5817G,,DO-41,THT,,,,not checked,,
+KEEP,LED1,1,RGB LED,Opsco,SK6812,C5378720,PLCC4,JLC,,DS S8,,not checked,,See footprint change
+KEEP,U2,1,Buffer,TI,SN74AHCT125N,,DIP-14,THT,,DS S16,,not checked,,
+KEEP,Charger,1,USB-C LiPo charger module BQ24074,Adafruit,4755,,Module,Wires,,MFR S6,,not checked,,Pack now plugs into its BATT JST
+KEEP,Pack,1,3.7 V 2000 mAh LiPo with PCM,Adafruit,2011,,JST PH lead,Plug,,MFR S18,,not checked,,PCM data UNKNOWN (H4)
+KEEP,J3 switch,1,Panel rocker 4 A 30 V DC,NKK,CWT12AAS1,,Panel,Wires,,MFR,,not checked,,
+KEEP,all other parts,,Signal-level parts R1-R17 C3-C7 Q1 D2 BZ1 SW2 J5 J6 J8 J9 J10 JP3 JP4 U1 modules,,see pcb/v1.4/C-BOM-v1.4.csv,,,,,,,not checked,,Unchanged
+SUMMARY,,,"Removed: 16 lines (B2). Added: U5, C12, C13, C14 (+ optional RT1). Changed: R26, LED1 footprint. Moved: F1. JLC Extended part types change: Q3, Q6 removed; U5 and the new R26 may be Extended (not checked). Earlier JLC page (8 Dec): about $3.07 per Extended part type (not re-checked).",,,,,,,,,,,No prices or stock were checked in this review; do not treat any line as orderable

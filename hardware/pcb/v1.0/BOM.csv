@@ -1,0 +1,35 @@
+Refs,Qty,Part,Manufacturer part number,Where checked,Distributor PN,Stock seen,Unit price (USD),Notes
+U1,1,Seeed XIAO ESP32-S3,Seeed 113991114,Mouser,713-113991114,"1,406",7.49,Plugs into two 7-pin sockets
+U1 sockets,2,7-pin female header 2.54 mm,Sullins PPTC071LFBN-RC,Digi-Key,,not confirmed,~0.70,Any 2.54 mm female header strip works; solder male pins on the XIAO
+J5,1,4-pin female header 2.54 mm,Sullins PPTC041LFBN-RC,Digi-Key,,not confirmed,~0.50,MiCS5524 socket
+J10,1,6-pin female header 2.54 mm,Sullins PPTC061LFBN-RC,Digi-Key,,not confirmed,~0.60,BME680 socket
+"J2, J3, J4, J6, J8, J9",1,40-pin male header strip 2.54 mm (break to 4+2+4+3+8+7),Sullins PREC040SAAN-RC,Digi-Key,,not confirmed,~1.00,J2/J4 are wire pads for the TP4056 and MT3608: you can solder wires straight into the holes instead
+J1,1,JST-PH 2-pin vertical socket (battery),JST B2B-PH-K-S(LF)(SN),Mouser,306-B2BPHKSLFSNPP,"11,730 (cached Nov 7)",0.12,CHECK battery polarity: board pin 1 = minus
+SW1,0,DPDT right-angle slide switch (power),C&K JS202011AQN,Digi-Key,,"7,105",0.89,"DO NOT FIT. Rated 0.3 A, below the average battery current (about 0.43 A). Use the panel switch on J3 instead"
+Panel switch,1,"KCD11 mini rocker switch 15 x 10 mm, rated 3 A (fits the case lid cut-out)",generic,Amazon,,not checked here,~1,The only power switch: wire to J3. Buy one rated 3 A or more
+SW2,1,6 x 6 mm tactile button,TE 1825910-6,Mouser,650-1825910-6,"53,286 (cached Oct 31)",0.12,Short press = mute; hold 10 s = show the setup QR again
+BZ1,1,Active buzzer 5 V 12 mm (7.6 mm pin spacing),PUI Audio AI-1223-TWT-5V-2-R,Mouser,665-AI1223TWT5V2R,758,3.97,Also 1,703 at Digi-Key. + pin = pin 1 (square pad)
+Q1,1,NPN transistor TO-92,onsemi PN2222ABU,Digi-Key,,"120,206",0.32,E-B-C pinout. A 2N2222A from another maker may be C-B-E: don't swap
+U2,1,Quad 3.3 V to 5 V buffer DIP-14,TI SN74AHCT125N,Digi-Key,296-4655-5-ND,"1,793 (cached Oct 23)",0.95,Optional: a 14-pin DIP socket under it
+D1,1,Schottky diode 1 A DO-41,onsemi 1N5817G (or ST 1N5817),Mouser or Digi-Key,,not checked,~0.40,Band (cathode) toward the XIAO 5V pin. Diodes Inc 1N5817-T is discontinued; any 1N5817 in DO-41 fits
+D2,1,Signal diode DO-35,Diotec 1N4148,Mouser,637-1N4148,"248,339 (cached Oct 27)",0.12,Buzzer flyback; band toward 5V
+LED1,1,WS2812B 5 x 5 mm addressable LED,SparkFun COM-16347,Digi-Key,,"191,260",0.68,Only surface-mount part (big pads). Buy 2 in case one is damaged
+"C1, C2",2,100 uF 16 V electrolytic 5 mm dia 2 mm pitch,Panasonic EEU-FR1C101,Mouser,667-EEU-FR1C101,"4,756",0.38,Long leg (+) in the square pad
+"C3, C4, C5, C6, C7",5,100 nF ceramic 2.5 mm pitch,TDK FG18X7R1H104KNT06,Mouser,810-FG18X7R1H104KNT6,"22,877 (cached Dec 4)",0.27,
+"R8, R10, R15, R16",4,10 k 1/4 W axial,YAGEO MFR-25FBF52-10K,Mouser,603-MFR-25FBF52-10K,"64,393",0.10,10.16 mm hole spacing
+"R1, R2, R3, R4, R5, R6, R17",7,100 k 1/4 W axial,YAGEO MFR-25FBF52-100K,Mouser,,same family (not checked one by one),0.10,10.16 mm hole spacing
+"R9, R11, R12",3,1 k 1/4 W axial,YAGEO MFR-25FBF52-1K,Mouser,,same family (not checked one by one),0.10,10.16 mm hole spacing
+R7,1,330 ohm 1/4 W axial,YAGEO MFR-25FBF52-330R,Mouser,,same family (not checked one by one),0.10,10.16 mm hole spacing
+"R13, R14",2,4.7 k 1/4 W axial,YAGEO MFR-25FBF52-4K7,Mouser,,same family (not checked one by one),0.10,I2C pull-ups; 10.16 mm hole spacing
+"JP1, JP2",0,Solder jumpers (no part),,,,,,Bridge with solder to match your OLED's pin 1 and 2
+"JP3, JP4",0,Solder jumpers (no part),,,,,,Bridge to C (SCL) or D (SDA) to match your BME680's pins 3 and 4
+H1-H4,4,M3 screws + standoffs,,,,,,
+MODULE,1,MiCS5524 gas sensor breakout,Adafruit 3199,Mouser,485-3199,27,14.95,Adafruit itself showed only 1 left on Dec 8
+MODULE,1,PMS5003 particle sensor + cable + adapter board,generic,Amazon (per build plan),,not checked here,15-18,Adapter board pins must go to J8 in order 5V GND SET RX TX RST; check its printing
+MODULE,1,BME680 6-pin I2C breakout,generic,Amazon (per build plan),,not checked here,8-10,Set JP3/JP4 to match the SCL/SDA order printed on your module
+MODULE,1,"2.42 in SSD1309 128x64 OLED, 7-pin (GND VCC SCL SDA RES DC CS)",generic,Amazon (per build plan),,not checked here,15-20,Set to I2C mode (move the resistor per the seller notes). Mounts in the lid; 7 female-female jumper wires (~10 cm) to J9. Adafruit 2719 ($39.95) also works
+MODULE,1,TP4056 USB-C charger WITH protection (6 pads),generic,Amazon (per build plan),,not checked here,1,Wire B+ B- OUT+ OUT- to J2
+MODULE,1,MT3608 boost module,generic,Amazon (per build plan),,not checked here,1,Set to 5.0 V before wiring to J4
+MODULE,1,3.7 V 3000 mAh LiPo with protection and JST-PH plug,generic,Amazon (per build plan),,not checked here,8-10,
+PCB,5,Custom PCB 90 x 70 mm 2-layer 1.6 mm,aqs-v1-gerbers-jlcpcb.zip,JLCPCB or PCBWay,,,~2-5 boards + ~20-30 express shipping (GUESS),Upload the zip as-is
+OLED cable,7,Female-female jumper wires 10 cm,generic,Amazon,,not checked here,~0.10,J9 to the OLED in the lid

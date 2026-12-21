@@ -1,0 +1,31 @@
+Ref,"original X,Y,rot",note,"corrected X,Y,rot",reason
+BZ1,"164.500,-142.300,0.0",,"168.300,-142.300,0.0",THT: origin(pin1)->pad-bbox centre
+C1,"140.300,-163.400,0.0",,"141.300,-163.400,0.0",THT: origin(pin1)->pad-bbox centre
+C18,"105.000,-130.000,0.0",,"106.250,-130.000,0.0",THT: origin(pin1)->pad-bbox centre
+C4,"178.500,-105.000,-90.0",,"178.500,-106.250,-90.0",THT: origin(pin1)->pad-bbox centre
+C5,"156.000,-127.500,-90.0",,"156.000,-128.750,-90.0",THT: origin(pin1)->pad-bbox centre
+C7,"127.500,-128.000,0.0",,"128.750,-128.000,0.0",THT: origin(pin1)->pad-bbox centre
+D2,"147.000,-151.500,0.0",,"150.810,-151.500,0.0",THT: origin(pin1)->pad-bbox centre
+J10,"168.500,-166.000,90.0",,"174.850,-166.000,-180.0",THT: origin(pin1)->pad-bbox centre; rot +90 (preview showed 90 deg turn; direction UNVERIFIED)
+J5,"184.500,-109.000,0.0",,"184.500,-112.810,90.0",THT: origin(pin1)->pad-bbox centre; rot +90 (preview showed 90 deg turn; direction UNVERIFIED)
+J8,"187.500,-121.500,0.0",,"187.500,-130.390,90.0",THT: origin(pin1)->pad-bbox centre; rot +90 (preview showed 90 deg turn; direction UNVERIFIED)
+J9,"109.000,-107.500,90.0",,"121.700,-107.500,-180.0",THT: origin(pin1)->pad-bbox centre; rot +90 (preview showed 90 deg turn; direction UNVERIFIED)
+JP1,"143.400,-103.400,0.0",,"143.400,-104.670,90.0",THT: origin(pin1)->pad-bbox centre; rot +90 (preview showed 90 deg turn; direction UNVERIFIED)
+Q1,"148.000,-147.000,0.0",,"150.540,-147.000,0.0",THT: origin(pin1)->pad-bbox centre
+R10,"146.000,-159.000,0.0",,"151.080,-159.000,0.0",THT: origin(pin1)->pad-bbox centre
+R11,"167.500,-119.000,0.0",,"172.580,-119.000,0.0",THT: origin(pin1)->pad-bbox centre
+R12,"167.500,-122.500,0.0",,"172.580,-122.500,0.0",THT: origin(pin1)->pad-bbox centre
+R13,"114.000,-121.000,0.0",,"119.080,-121.000,0.0",THT: origin(pin1)->pad-bbox centre
+R14,"114.000,-124.500,0.0",,"119.080,-124.500,0.0",THT: origin(pin1)->pad-bbox centre
+R15,"168.000,-155.000,0.0",,"173.080,-155.000,0.0",THT: origin(pin1)->pad-bbox centre
+R16,"168.000,-158.500,0.0",,"173.080,-158.500,0.0",THT: origin(pin1)->pad-bbox centre
+R17,"127.000,-122.500,0.0",,"132.080,-122.500,0.0",THT: origin(pin1)->pad-bbox centre
+R21,"114.000,-128.000,0.0",,"119.080,-128.000,0.0",THT: origin(pin1)->pad-bbox centre
+R3,"175.000,-103.500,-90.0",,"175.000,-108.580,-90.0",THT: origin(pin1)->pad-bbox centre
+R4,"171.700,-103.500,-90.0",,"171.700,-108.580,-90.0",THT: origin(pin1)->pad-bbox centre
+R5,"159.600,-126.000,-90.0",,"159.600,-131.080,-90.0",THT: origin(pin1)->pad-bbox centre
+R9,"146.000,-155.500,0.0",,"151.080,-155.500,0.0",THT: origin(pin1)->pad-bbox centre
+U1A,U1 origin,"156.000,-112.000,0.0","148.380,-112.000,90.0",row of 7 pins; one 1x7 socket per row; rotation guess
+U1B,U1 origin,"156.000,-112.000,0.0","163.620,-112.000,90.0",row of 7 pins; one 1x7 socket per row; rotation guess
+U2,"145.500,-127.000,0.0",,"149.310,-134.620,90.0",THT: origin(pin1)->pad-bbox centre; rot +90 (preview showed 90 deg turn; direction UNVERIFIED)
+U6,"138.800,-105.000,0.0",,"138.800,-105.000,90.0",rot +90 (preview showed 90 deg turn; direction UNVERIFIED)

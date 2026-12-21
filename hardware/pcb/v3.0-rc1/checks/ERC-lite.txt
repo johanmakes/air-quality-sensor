@@ -1,0 +1,14 @@
+ERC-lite: 51 nets, 175 pin nodes, 56 symbols, 56 footprints, 175 numbered pads compared
+PWR_FLAG nets (design.FLAGS): ['GND', 'VBUS_F', 'VBUS_IN', 'XIAO_5V']
+info: E1 ok (no-connect pin) J8.6 Pin_6
+info: E1 ok (no-connect pin) J8.7 Pin_7
+info: E1 ok (no-connect pin) J8.8 Pin_8
+info: E1 ok (no-connect pin) U2.3 1Y
+info: E1 ok (no-connect pin) U2.8 3Y
+info: E1 ok (no-connect pin) U2.11 4Y
+info: E1 ok (no-connect pin) U5.3 AUXOFF
+info: E1 ok (no-connect pin) U5.10 ITIMER
+info: E1 ok (no-connect pin) U5.4 ~{FLT}
+info: E1 ok (no-connect pin) U6.4 NC
+ERC-lite result: 0 errors
+Limits: not KiCad ERC; no label/hierarchy/annotation/bus checks; pin types are as drawn in aqs.kicad_sym.

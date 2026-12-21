@@ -1,0 +1,11 @@
+Case | V at PMS (>=4.50) | margin | total I | source min needed
+Spec limits: 4.75 V source, 3 A Type-C cable at its 0.250 ohm IR-drop limit, no fuse | 4.464 V | -36 mV | 862 mA | 4.784 V
+Same + F1 = 466 1.5 A (0.046 ohm nominal) | 4.422 V | -78 mV | 868 mA | 4.824 V
+Same + F1 = 466 2 A (0.030 ohm nominal) | 4.437 V | -63 mV | 866 mA | 4.810 V
+Same + F1 = 466 3 A (0.019 ohm nominal) | 4.447 V | -53 mV | 864 mA | 4.801 V
+Round-34 ASSUME cable 0.5 m 24 AWG + 0.11 ohm contacts (=0.206 ohm at 60 C) | 4.504 V | +4 mV | 856 mA | 4.746 V
+Spec limits, 3V3 peak 350 mA instead of 500 (load reduction) | 4.519 V | +19 mV | 686 mA | 4.732 V
+Spec limits, board copper halved (dist 23.6, board 8 mOhm) | 4.480 V | -20 mV | 861 mA | 4.769 V
+
+Copper-only gains at 0.86 A (CALC): board J1->U5 16.3 mOhm -> 8: ~8 mV; U5->PMS 47.2 -> 23.6 mOhm at 0.29 A: ~8 mV.
+The J1 snubber R26 is a shunt branch (VBUS_IN-R26-C19-GND); it carries no DC load current, so it is not in the series path.

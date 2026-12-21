@@ -1,0 +1,4 @@
+nets checked 48
+WARN power input not driven by a power output on 5V (fed by passive connector/module): ['LED1.1', 'U2.14']
+WARN power input not driven by a power output on GND (fed by passive connector/module): ['LED1.3', 'U1.13', 'U2.7']
+WARN power input not driven by a power output on XIAO_5V (fed by passive connector/module): ['U1.14']
